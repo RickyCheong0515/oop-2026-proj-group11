@@ -1,0 +1,79 @@
+# Star Defender 星際守衛
+
+AOOP 單人期末專題：使用 Python 3 + Pygame 製作的 2D 太空射擊生存遊戲。
+遊戲畫面由 Pygame 繪圖函式直接繪製，不需要下載外部美術素材。
+專題的必要功能全部由 Python 實作；pybind11 不在本版本範圍內。
+
+![遊戲主畫面](docs/menu.png)
+![遊戲畫面示意](docs/gameplay.png)
+
+## 1. 執行方法
+
+建議使用 Python 3.11 或 3.12（本專案以 Python 3.12、Pygame 2.6.1 測試）。
+
+1. 將 ZIP 解壓縮到資料夾。
+2. Windows 可直接雙擊 `start_windows.bat`（需已安裝 Python 及首次安裝套件時可連線）。
+3. 或開啟 PowerShell／終端機，切換到包含 `main.py` 的 StarDefender 資料夾：
+
+```bash
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Windows 若找不到 `python`，可以改用 `py -m pip install -r requirements.txt` 和 `py main.py`。
+macOS/Linux 若命令為 `python3`，請相應改用 `python3`。
+若使用 VS Code，可直接開啟 StarDefender 資料夾，選擇已安裝 Pygame 的 Python interpreter，再執行 main.py。
+
+## 2. 操作方式與遊戲規則
+
+| 操作 | 按鍵 |
+|---|---|
+| 開始／死亡後重玩 | Enter |
+| 移動 | WASD 或方向鍵 |
+| 射擊 | 按住 Space |
+| 暫停／繼續 | P 或 Esc |
+| 暫停或結束時重新開始 | R |
+| 結束畫面返回主選單 | Esc |
+| 主選單離開 | Esc 或關閉視窗 |
+
+- 初始生命值 100；玩家撞到敵人會扣 20 點生命，敵人穿越畫面底部會扣 10 點。
+- 受到傷害後有 0.8 秒無敵時間，避免在單一畫面連續扣血。
+- 普通敵人需要兩次命中，擊破得 100 分；快速敵人需要一次命中，擊破得 150 分。
+- 敵人由不同類別產生，具備不同速度和飛行路徑。
+- 清除一波全部敵人（包含離開畫面者）後，兩秒後進入下一波，敵人數量和速度逐漸增加。
+- 生命值歸零時顯示遊戲結束畫面。最高分在結束、重新開始或離開遊戲時保存。
+- 本遊戲沒有固定通關關數，目標是挑戰最高分及存活波數。
+
+## 3. 檔案分工
+
+| 檔案 | 職責 |
+|---|---|
+| main.py | 程式入口 |
+| settings.py | 全域尺寸、幀率、色彩設定 |
+| game.py | Game、State；主迴圈、事件處理、畫面、狀態切換 |
+| entities.py | Entity、Player、Enemy、BasicEnemy、FastEnemy |
+| bullet.py | Bullet；子彈移動、超出畫面時消除 |
+| managers.py | EnemyManager、CollisionManager、ScoreManager |
+| requirements.txt | 依賴套件版本 |
+| start_windows.bat | Windows 快速啟動 |
+| tests/test_game.py | 八項自動化測試 |
+| docs/OOP_DESIGN.md | 類別關係與報告講解重點 |
+| docs/menu.png、gameplay.png | 實際程式渲染的畫面示意 |
+| data/highscore.json | 自動產生的本機最高分檔案，不需手動建立 |
+
+建議閱讀順序：main.py → game.py → entities.py → bullet.py → managers.py。
+
+## 4. 測試
+
+在專題資料夾執行：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+測試包含玩家生命與無敵時間、射擊冷卻、敵人行為、波次切換、碰撞及計分、最高分存取、暫停／結束／重玩與畫面渲染、超出畫面物件清理。
+測試會使用 SDL dummy driver，不需開啟遊戲視窗，也不會覆寫真實最高分。
+
+## 5. 進階擴充
+
+可以新增第三種 Enemy 子類別、道具、音效等。如果未來要使用 pybind11，可將大量物件的碰撞數學放在 C++ 函式並透過 Python 呼叫，但目前遊戲不需要 C++ 編譯環境。若要比較效能，應先量測純 Python 的執行時間。

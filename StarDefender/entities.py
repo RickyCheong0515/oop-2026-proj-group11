@@ -1,0 +1,127 @@
+"""Game objects: inheritance, encapsulation and polymorphic updates."""
+from abc import ABC, abstractmethod
+import math
+import pygame as pg
+from settings import WIDTH, HEIGHT, PLAY_TOP, CYAN, WHITE, ORANGE, RED
+
+
+class Entity(pg.sprite.Sprite, ABC):
+    """Abstract common interface. Position uses floats, rect handles collisions."""
+
+    def __init__(self, position, size, hp):
+        super().__init__()
+        self.position = pg.Vector2(position)
+        self.image = pg.Surface(size, pg.SRCALPHA)
+        self.rect = self.image.get_rect(center=position)
+        self._hp = hp
+        self.max_hp = hp
+
+    @property
+    def hp(self):
+        return self._hp
+
+    @property
+    def alive_health(self):
+        return self._hp > 0
+
+    def take_damage(self, amount):
+        self._hp = max(0, self._hp - max(0, amount))
+
+    def sync_rect(self):
+        self.rect.center = (round(self.position.x), round(self.position.y))
+
+    def draw(self, screen):
+        screen.blit(self.image, self.rect)
+
+    @abstractmethod
+    def update(self, dt, *args):
+        """Update position and behaviour in seconds."""
+
+
+class Player(Entity):
+    def __init__(self):
+        super().__init__((WIDTH / 2, HEIGHT - 75), (48, 54), 100)
+        self.speed = 330
+        self.cooldown = 0
+        self.invulnerable = 0
+        pg.draw.polygon(self.image, (38, 112, 156), [(24, 2), (46, 45), (24, 37), (2, 45)])
+        pg.draw.polygon(self.image, CYAN, [(24, 2), (46, 45), (24, 37), (2, 45)], 2)
+        pg.draw.polygon(self.image, WHITE, [(24, 7), (32, 29), (24, 25), (16, 29)])
+        pg.draw.polygon(self.image, ORANGE, [(18, 41), (30, 41), (24, 53)])
+
+    def update(self, dt, keys):
+        direction = pg.Vector2(
+            int(keys[pg.K_d] or keys[pg.K_RIGHT]) - int(keys[pg.K_a] or keys[pg.K_LEFT]),
+            int(keys[pg.K_s] or keys[pg.K_DOWN]) - int(keys[pg.K_w] or keys[pg.K_UP]),
+        )
+        if direction.length_squared():
+            self.position += direction.normalize() * self.speed * dt
+        self.position.x = max(25, min(WIDTH - 25, self.position.x))
+        self.position.y = max(PLAY_TOP + 28, min(HEIGHT - 28, self.position.y))
+        self.sync_rect()
+        self.cooldown = max(0, self.cooldown - dt)
+        self.invulnerable = max(0, self.invulnerable - dt)
+
+    def take_damage(self, amount):
+        if self.invulnerable <= 0:
+            super().take_damage(amount)
+            self.invulnerable = 0.8
+            return True
+        return False
+
+    def shoot(self):
+        if self.cooldown > 0:
+            return None
+        self.cooldown = 0.17
+        # Local import keeps the Bullet module independent of Entity.
+        from bullet import Bullet
+        return Bullet((self.position.x, self.rect.top))
+
+    def draw(self, screen):
+        if self.invulnerable <= 0 or int(self.invulnerable * 16) % 2 == 0:
+            super().draw(screen)
+
+
+class Enemy(Entity, ABC):
+    def __init__(self, position, size, hp, speed, points):
+        super().__init__(position, size, hp)
+        self.speed = speed
+        self.points = points
+        self.age = 0
+
+    def move(self, dx, dy):
+        self.position += pg.Vector2(dx, dy)
+        self.position.x = max(self.rect.width / 2, min(WIDTH - self.rect.width / 2, self.position.x))
+        self.sync_rect()
+
+    def draw(self, screen):
+        super().draw(screen)
+        if self.max_hp > 1:
+            pg.draw.rect(screen, (54, 45, 70), (self.rect.left, self.rect.top - 6, self.rect.width, 3))
+            pg.draw.rect(screen, RED, (self.rect.left, self.rect.top - 6, round(self.rect.width * self.hp / self.max_hp), 3))
+
+
+class BasicEnemy(Enemy):
+    """Slow armoured ship moving straight down."""
+    def __init__(self, position, wave=1):
+        super().__init__(position, (46, 38), 2, min(100 + 9 * wave, 220), 100)
+        pg.draw.polygon(self.image, (143, 45, 83), [(2, 3), (44, 3), (37, 22), (23, 36), (9, 22)])
+        pg.draw.polygon(self.image, RED, [(2, 3), (44, 3), (37, 22), (23, 36), (9, 22)], 2)
+        pg.draw.circle(self.image, ORANGE, (23, 17), 6)
+
+    def update(self, dt, *args):
+        self.age += dt
+        self.move(0, self.speed * dt)
+
+
+class FastEnemy(Enemy):
+    """Light scout with a sinusoidal flight path."""
+    def __init__(self, position, wave=1):
+        super().__init__(position, (34, 42), 1, min(155 + 12 * wave, 310), 150)
+        pg.draw.polygon(self.image, (105, 65, 148), [(17, 40), (2, 7), (17, 15), (32, 7)])
+        pg.draw.polygon(self.image, ORANGE, [(17, 40), (2, 7), (17, 15), (32, 7)], 2)
+        pg.draw.circle(self.image, WHITE, (17, 22), 4)
+
+    def update(self, dt, *args):
+        self.age += dt
+        self.move(math.sin(self.age * 5) * 155 * dt, self.speed * dt)
