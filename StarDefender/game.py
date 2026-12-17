@@ -88,6 +88,8 @@ class Game:
     def update(self, dt, keys=None):
         if self.state != State.PAUSED:
             self.effects.scroll(dt)
+        if self.state == State.GAME_OVER:
+            self.effects.update([], dt)
         if self.state != State.PLAYING:
             return
         if keys is None:

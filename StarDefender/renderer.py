@@ -116,7 +116,12 @@ class Renderer:
             self.damage_feedback(game)
             self.hud(game)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
-                self.text('WAVE CLEARED', 44, (WIDTH//2, HEIGHT//2), CYAN, True)
+                progress = min(1, game.enemy_manager.intermission / .32)
+                lift = round(32 * (1-progress)**3)
+                self.text("WAVE CLEARED", 44, (WIDTH//2, HEIGHT//2+lift), CYAN, True)
+                reach = int(120 * progress)
+                pg.draw.line(self.screen, CYAN, (WIDTH//2-reach, HEIGHT//2+32),
+                             (WIDTH//2+reach, HEIGHT//2+32), 2)
             elif game.state == State.PAUSED:
                 self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart')
             elif game.state == State.GAME_OVER:
