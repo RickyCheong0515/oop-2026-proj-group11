@@ -23,3 +23,24 @@ class SaveTests(unittest.TestCase):
         score.reset_round()
         self.assertTrue(score.save_error)
         self.assertEqual(score.highscore, 250)
+
+
+class InputTests(unittest.TestCase):
+    def test_combined_keys_and_taps(self):
+        import pygame as pg
+        from controls import Keyboard
+        from states import State
+        from webinput import WebInput
+        window = Mock()
+        window.sdRead.return_value = 1 | 4 | 16 | 32 | 512
+        touch = WebInput(window)
+        actions, fire, blur = touch.poll(State.MENU)
+        keys = Keyboard()
+        keys.held.add(pg.K_d)
+        keys.pointer = touch.held
+        self.assertTrue(all(keys[k] for k in (pg.K_LEFT, pg.K_UP, pg.K_SPACE, pg.K_d)))
+        self.assertEqual(actions, [pg.K_RETURN])
+        self.assertTrue(fire)
+        self.assertFalse(blur)
+        keys.clear()
+        self.assertFalse(keys[pg.K_LEFT])
