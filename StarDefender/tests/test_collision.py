@@ -25,3 +25,11 @@ class ResolutionTests(unittest.TestCase):
         self.assertEqual(score.score, 250)
         self.assertTrue(laser.alive())
         self.assertFalse(enemies)
+
+
+class GridTests(unittest.TestCase):
+    def test_half_open_cells_and_duplicates(self):
+        from collision import grid
+        shots = [pg.Rect(-64, -64, 64, 64), pg.Rect(0, 0, 160, 88)]
+        targets = [pg.Rect(0, 0, 155, 84), pg.Rect(-1, -1, 2, 2)]
+        self.assertEqual(grid(shots, targets), [[1], [0, 1]])
