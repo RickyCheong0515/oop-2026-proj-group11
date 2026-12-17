@@ -1,6 +1,7 @@
 import math
 import pygame as pg
 from states import State
+from pickups import COLORS
 from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
 
 
@@ -83,6 +84,9 @@ class Renderer:
         if game.state == State.MENU:
             self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
+            for item in game.drops.items:
+                radius = 21 + round(2 * math.sin(game.effects.age * 6))
+                pg.draw.circle(self.screen, COLORS[item.kind], item.rect.center, radius, 1)
             game.drops.items.draw(self.screen)
             for bullet in game.bullets:
                 if bullet.rect.height > 50:
