@@ -16,3 +16,6 @@ def basic_speed(wave):
 
 def scout_speed(wave):
     return min(112 + 7 * wave, 198)
+
+# Scale movement and firing together so slower attackers cannot fire extra salvos.
+ARMED_PACE = .85

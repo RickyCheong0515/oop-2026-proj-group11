@@ -3,7 +3,7 @@ import math
 import pygame as pg
 from barrage import aimed, fan, ring
 from entities import Enemy
-from settings import PLAY_TOP, WIDTH, HEIGHT, WHITE
+from settings import PLAY_TOP, WIDTH, HEIGHT, WHITE, ARMED_PACE
 
 
 class Gunner(Enemy):
@@ -22,10 +22,11 @@ class Gunner(Enemy):
 
     def update(self, dt):
         self.flash = max(0, self.flash-dt)
-        self.age += dt
-        self.move(0, self.speed*dt)
+        travel = dt * ARMED_PACE
+        self.age += travel
+        self.move(0, self.speed * travel)
         if self.rect.top >= PLAY_TOP:
-            self.reload -= dt
+            self.reload -= travel
 
     def pattern(self, target):
         return [aimed(self.rect.midbottom, target, 195)]
@@ -58,7 +59,7 @@ class Corsair(Gunner):
 
     def update(self, dt):
         super().update(dt)
-        self.move(125 * math.cos(self.age * 2.4) * dt, 0)
+        self.move(125 * math.cos(self.age * 2.4) * dt * ARMED_PACE, 0)
 
     def pattern(self, target):
         return fan(pg.Vector2(0, 178), 3, 23)
