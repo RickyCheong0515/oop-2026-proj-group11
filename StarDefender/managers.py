@@ -90,10 +90,9 @@ class CollisionManager:
                     events.append(Impact("hit", enemy.rect.center))
 
         for enemy in list(enemies):
-            if enemy.rect.top > HEIGHT:
+            if enemy.rect.top >= HEIGHT:
+                # Escapes cost the opportunity to score, never hull or invulnerability.
                 enemy.kill()
-                if player.take_damage(10):
-                    events.append(Impact("damage", player.rect.center))
             elif enemy.rect.colliderect(player.rect):
                 if not enemy.persistent:
                     events.append(Impact("crash", tuple(enemy.position)))
