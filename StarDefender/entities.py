@@ -1,6 +1,7 @@
 """Game objects: inheritance, encapsulation and polymorphic updates."""
 from abc import ABC, abstractmethod
 import math
+from weapons import Standard, Weapon
 import pygame as pg
 from settings import WIDTH, HEIGHT, PLAY_TOP, CYAN, WHITE, ORANGE, RED
 
@@ -42,6 +43,7 @@ class Player(Entity):
     def __init__(self):
         super().__init__((WIDTH / 2, HEIGHT - 75), (48, 54), 100)
         self.speed = 330
+        self.weapon: Weapon = Standard()
         self.cooldown = 0
         self.invulnerable = 0
         pg.draw.polygon(self.image, (38, 112, 156), [(24, 2), (46, 45), (24, 37), (2, 45)])
@@ -71,11 +73,9 @@ class Player(Entity):
 
     def shoot(self):
         if self.cooldown > 0:
-            return None
-        self.cooldown = 0.17
-        # Local import keeps the Bullet module independent of Entity.
-        from bullet import Bullet
-        return Bullet((self.position.x, self.rect.top))
+            return ()
+        self.cooldown = self.weapon.cooldown
+        return self.weapon.fire(self.rect.midtop)
 
     def draw(self, screen):
         if self.invulnerable <= 0 or int(self.invulnerable * 16) % 2 == 0:

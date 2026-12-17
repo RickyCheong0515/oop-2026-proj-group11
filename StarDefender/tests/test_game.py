@@ -35,10 +35,12 @@ class GameTests(unittest.TestCase):
 
     def test_fire_cooldown(self):
         player = Player()
-        self.assertIsInstance(player.shoot(), Bullet)
-        self.assertIsNone(player.shoot())
+        shot, = player.shoot()
+        self.assertIsInstance(shot, Bullet)
+        self.assertEqual(player.shoot(), ())
         player.update(0.2, pg.key.get_pressed())
-        self.assertIsInstance(player.shoot(), Bullet)
+        shot, = player.shoot()
+        self.assertIsInstance(shot, Bullet)
 
     def test_collision_and_score(self):
         player = Player()
