@@ -19,3 +19,11 @@ class Standard(Weapon):
 
     def fire(self, origin):
         return (Bullet(origin),)
+
+
+class TripleShot(Weapon):
+    name = "TRIPLE"
+    cooldown = .22
+
+    def fire(self, origin):
+        return tuple(Bullet(origin, angle) for angle in (-15, 0, 15))

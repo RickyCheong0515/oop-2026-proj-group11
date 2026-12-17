@@ -84,9 +84,9 @@ class Renderer:
             self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
             for bullet in game.bullets:
-                x, y = bullet.rect.midbottom
-                pg.draw.line(self.screen, (25, 92, 152), (x, y), (x, y+23), 2)
-                pg.draw.line(self.screen, CYAN, (x, y), (x, y+10), 3)
+                tail = bullet.position - bullet.direction * 10
+                pg.draw.line(self.screen, (25, 92, 152), tail, tail - bullet.direction * 23, 2)
+                pg.draw.line(self.screen, CYAN, tail, tail - bullet.direction * 10, 3)
             game.bullets.draw(self.screen)
             for enemy in game.enemy_manager.enemies:
                 enemy.draw(self.screen)
