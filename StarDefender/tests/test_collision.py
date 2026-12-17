@@ -76,8 +76,8 @@ class GridTests(unittest.TestCase):
         from collision import select_backend
         from unittest.mock import patch
         with patch("collision.native", None):
-            self.assertEqual(select_backend(16, 1), "original")
-            self.assertEqual(select_backend(6, 4), "original")
+            self.assertEqual(select_backend(16, 1), "rect")
+            self.assertEqual(select_backend(6, 4), "rect")
             self.assertEqual(select_backend(16, 8), "rect")
             self.assertEqual(select_backend(250, 250), "grid")
         with patch("collision.native", object()):

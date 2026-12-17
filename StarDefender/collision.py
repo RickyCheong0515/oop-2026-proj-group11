@@ -42,8 +42,8 @@ native = accelerated_grid()
 def select_backend(shots, enemies):
     """Dispatch by potential pairs, avoiding grid setup for sparse frames."""
     pairs = shots * enemies
-    if min(shots, enemies) <= 2 or pairs < 64:
-        return "original"
+    if shots <= 2 or enemies <= 2:
+        return "rect"
     if native is not None and pairs >= 10000:
         return "native"
     if pairs >= 62500:
