@@ -3,3 +3,11 @@ __pycache__/
 .venv/
 data/highscore.json
 data/*.tmp
+*.pyd
+*.so
+*.lib
+*.obj
+*.pdb
+*.exp
+*.egg-info/
+native/build/
