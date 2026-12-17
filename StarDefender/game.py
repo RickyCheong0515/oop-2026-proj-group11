@@ -36,6 +36,8 @@ class Game:
         self.shake = True
         self.player = Player()
         self.drops = Drops()
+        self.notice = ""
+        self.notice_time = 0
         self.bullets = pg.sprite.Group()
         self.enemy_manager = EnemyManager()
         self.collisions = CollisionManager()
@@ -47,6 +49,8 @@ class Game:
         self.pending_fire = False
         self.player = Player()
         self.drops = Drops()
+        self.notice = ""
+        self.notice_time = 0
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
         self.score.reset_round()
@@ -98,7 +102,12 @@ class Game:
         if keys is None:
             keys = self.keyboard
         self.player.update(dt, keys)
-        self.drops.collect(self.player, dt)
+        self.notice_time = max(0, self.notice_time - dt)
+        collected = self.drops.collect(self.player, dt)
+        if collected:
+            self.notice = "  /  ".join(collected)
+            self.notice_time = 1.1
+            self.audio.play("pickup")
         if self.pending_fire or keys[pg.K_SPACE]:
             self.pending_fire = False
             volley = self.player.shoot()
