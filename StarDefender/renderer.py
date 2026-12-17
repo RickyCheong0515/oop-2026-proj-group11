@@ -42,6 +42,12 @@ class Renderer:
             self.text(label, 22, (x, 13), MUTED)
             self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
         self.text("V: Shake " + ("ON" if game.shake else "OFF"), 22, (770, 10), MUTED)
+        ship = game.player
+        name = ship.weapon.name
+        label = name + (f"  {math.ceil(ship.weapon_time)}s" if ship.weapon_time else "")
+        self.text(label, 22, (265, 61), COLORS.get(name, MUTED))
+        if ship.shield:
+            self.text(f"SHIELD  {math.ceil(ship.shield)}s", 22, (475, 61), COLORS["SHIELD"])
         self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
         self.text('P: Pause / R: Restart', 22, (770, 58), MUTED)
 
@@ -105,6 +111,13 @@ class Renderer:
                                 [(x-7, y-12), (x+7, y-12), (x, y+length)])
                 pg.draw.polygon(self.screen, CYAN, [(x-4, y-6), (x+4, y-6), (x, y+length//2)])
             ship.draw(self.screen)
+            if ship.shield:
+                color = COLORS["SHIELD"]
+                pg.draw.circle(self.screen, (38, 77, 123), ship.rect.center, 36, 1)
+                angle = math.tau * ship.shield / 6
+                ring = pg.Rect(0, 0, 72, 72)
+                ring.center = ship.rect.center
+                pg.draw.arc(self.screen, color, ring, math.pi/2, math.pi/2 + angle, 3)
             if game.effects.muzzle:
                 y = ship.rect.top
                 radius = int(175 * game.effects.muzzle)
