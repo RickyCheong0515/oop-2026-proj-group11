@@ -70,6 +70,15 @@ class Renderer:
                 color = tuple(int(c * ratio) for c in spark.color)
                 tail = spark.pos - spark.velocity * .032
                 pg.draw.line(self.screen, color, spark.pos, tail, 1 + int(ratio * 2))
+            for (x, y), age, points in game.effects.bursts:
+                if age < .22:
+                    t = age / .22
+                    color = tuple(int(c * (1 - t)) for c in ORANGE)
+                    pg.draw.circle(self.screen, color, (int(x), int(y)),
+                                   int(6 + 46 * (2*t - t*t)), max(1, int(5 - 5*t)))
+                if points:
+                    tint = tuple(int(c * min(1, (.6-age)*5)) for c in WHITE)
+                    self.text(f"+{points}", 22, (int(x), int(y-12-age*62)), tint, True)
             self.hud(game)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
                 self.text('WAVE CLEARED', 44, (WIDTH//2, HEIGHT//2), CYAN, True)

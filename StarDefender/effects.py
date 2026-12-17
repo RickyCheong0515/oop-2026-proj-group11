@@ -26,6 +26,7 @@ class Effects:
 
     def reset(self):
         self.particles = deque(maxlen=320)
+        self.bursts = deque(maxlen=24)
 
     def update(self, hits, dt):
         for p in self.particles:
@@ -33,7 +34,11 @@ class Effects:
             p.velocity *= max(0, 1 - 4 * dt)
             p.life -= dt
         self.particles = deque((p for p in self.particles if p.life > 0), maxlen=320)
+        self.bursts = deque(((pos, age + dt, score) for pos, age, score in self.bursts
+                             if age + dt < .6), maxlen=24)
         for hit in hits:
+            if hit.kind in ("kill", "crash"):
+                self.bursts.append((hit.position, 0, hit.points))
             small = hit.kind == "hit"
             palette = ((112, 227, 255), (238, 251, 255)) if small else (
                 (255, 98, 61), (255, 182, 66), (255, 241, 178))
