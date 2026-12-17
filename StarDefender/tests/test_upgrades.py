@@ -79,3 +79,46 @@ class DropTests(unittest.TestCase):
         self.assertEqual(player.shield, 6)
         self.assertIsInstance(player.weapon, TripleShot)
         self.assertFalse(drops.collect(player, 0))
+
+
+class UpgradeIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        from game import Game
+        import tempfile
+        from pathlib import Path
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.addCleanup(pg.quit)
+        self.game = Game(Path(temp.name) / "score.json")
+        self.game.start()
+
+    def test_piercing_scores_two_kills_and_drops_one_item(self):
+        game = self.game
+        game.player.equip(Laser())
+        game.enemy_manager.enemies.add(BasicEnemy((480, 450)), BasicEnemy((480, 350)))
+        game.pending_fire = True
+        game.advance(200)
+        game.draw()
+        self.assertEqual(game.score.score, 200)
+        self.assertEqual(len(game.drops.items), 1)
+        self.assertFalse(game.enemy_manager.enemies)
+
+    def test_pickup_pause_and_restart(self):
+        from pickups import Pickup
+        game = self.game
+        for kind in ("LASER", "SHIELD"):
+            game.drops.items.add(Pickup(kind, game.player.position))
+        item = Pickup("REPAIR", (90, 180))
+        game.drops.items.add(item)
+        game.advance(10)
+        game.draw()
+        game.handle_event(pg.event.Event(pg.KEYDOWN, key=pg.K_p))
+        y = item.y
+        game.advance(200)
+        game.draw()
+        self.assertEqual(item.y, y)
+        self.assertEqual(game.player.shield, 6)
+        self.assertEqual(game.player.weapon_time, 12)
+        game.start()
+        self.assertFalse(game.drops.items or game.player.shield or game.notice_time)
+        self.assertIsInstance(game.player.weapon, Standard)
