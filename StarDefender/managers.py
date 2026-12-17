@@ -50,20 +50,18 @@ class Impact(NamedTuple):
 
 
 class CollisionManager:
-    """One bullet hits at most one enemy. Dead enemies score only once."""
+    """Projectiles select targets; only this manager awards kills."""
     def resolve(self, player, bullets, enemies, score):
         events = []
         for bullet in list(bullets):
-            enemy = pg.sprite.spritecollideany(bullet, enemies)
-            if enemy:
-                bullet.kill()
+            for enemy in bullet.targets(enemies):
                 enemy.take_damage(bullet.damage)
                 if not enemy.alive_health:
                     events.append(Impact("kill", tuple(enemy.position), enemy.points))
                     score.add(enemy.points)
                     enemy.kill()
                 else:
-                    events.append(Impact("hit", bullet.rect.center))
+                    events.append(Impact("hit", enemy.rect.center))
 
         for enemy in list(enemies):
             if enemy.rect.top > HEIGHT:

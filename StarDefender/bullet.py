@@ -17,6 +17,13 @@ class Bullet(pg.sprite.Sprite):
             self.image = pg.transform.rotate(self.image, -angle)
         self.rect = self.image.get_rect(center=position)
 
+    def targets(self, enemies):
+        target = pg.sprite.spritecollideany(self, enemies)
+        if target is None:
+            return ()
+        self.kill()
+        return (target,)
+
     def update(self, dt):
         self.position += self.direction * self.speed * dt
         self.rect.center = (round(self.position.x), round(self.position.y))
