@@ -106,7 +106,7 @@ def main():
             shutil.copy2(result / name, BUILD / name)
     validate_files(BUILD)
     html = BUILD / "index.html"
-    html.write_text(responsive_html(html.read_text(encoding="utf-8")), encoding="utf-8")
+    html.write_text(responsive_html(html.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     if args.publish_docs:
         DOCS.mkdir(exist_ok=True)
         for name in REQUIRED:
