@@ -20,12 +20,14 @@ class Keyboard:
 
     def __init__(self):
         self.held = set()
+        self.pointer = set()
 
     def __getitem__(self, key):
-        return key in self.held
+        return key in self.held or key in self.pointer
 
     def clear(self):
         self.held.clear()
+        self.pointer.clear()
 
     def normalize(self, event):
         # A physical scancode still works when the logical key is UNKNOWN.

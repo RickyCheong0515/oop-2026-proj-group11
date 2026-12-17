@@ -65,6 +65,9 @@ class Game:
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
+        self.action(key)
+
+    def action(self, key):
         if key == pg.K_v:
             self.shake = not self.shake
         if key == pg.K_m:

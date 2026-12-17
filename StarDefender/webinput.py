@@ -1,0 +1,21 @@
+"""Map browser pointer state to the same actions as the keyboard."""
+import pygame as pg
+
+
+class WebInput:
+    directions = (pg.K_LEFT, pg.K_RIGHT, pg.K_UP, pg.K_DOWN, pg.K_SPACE)
+
+    def __init__(self, window):
+        self.window = window
+        self.held = set()
+
+    def poll(self, state):
+        bits = int(self.window.sdRead(state.name))
+        self.held = {key for i, key in enumerate(self.directions) if bits & (1 << i)}
+        commands = []
+        if bits & 32:
+            commands.append(pg.K_RETURN if state.name in ("MENU", "GAME_OVER") else pg.K_p)
+        for bit, key in ((64, pg.K_r), (128, pg.K_m), (256, pg.K_v)):
+            if bits & bit:
+                commands.append(key)
+        return commands, bool(bits & 512), bool(bits & 1024)
