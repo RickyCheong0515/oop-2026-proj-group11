@@ -19,7 +19,7 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.6')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.7')
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
         pg.key.stop_text_input()
@@ -117,14 +117,24 @@ class Game:
                 self.effects.muzzle = .065
         self.bullets.update(dt)
         wave = self.enemy_manager.wave
+        previous_boss = self.enemy_manager.boss
         self.enemy_manager.update(dt, self.player.position)
+        boss = self.enemy_manager.boss
+        if boss and not previous_boss:
+            self.audio.play("boss")
+        phase = boss.phase if boss else None
         if self.enemy_manager.wave != wave:
-            self.audio.play("wave")
+            if self.enemy_manager.wave % 5:
+                self.audio.play("wave")
         hits = self.collisions.resolve(self.player, self.bullets, self.enemy_manager.enemies, self.score)
         if not self.enemy_manager.remaining and not self.enemy_manager.enemies:
             self.enemy_manager.field.empty()
         elif self.enemy_manager.field.strike(self.player):
             hits.append(Impact("damage", self.player.rect.center))
+        if boss and not boss.alive_health:
+            self.audio.play("victory")
+        elif boss and phase != boss.phase:
+            self.audio.play("rage")
         self.drops.spawn(hits)
         self.effects.update(hits, dt)
         for cue in dict.fromkeys("kill" if h.kind == "crash" else h.kind for h in hits):
