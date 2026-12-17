@@ -23,3 +23,40 @@ def grid(shots, targets):
         # Group insertion order determines who takes a non-piercing hit.
         rows.append([i for i in sorted(candidates) if shot.colliderect(targets[i])])
     return rows
+
+
+def accelerated_grid():
+    import sys
+    if sys.platform != "emscripten":
+        try:
+            from _sd_collision import grid as native_grid
+            return native_grid
+        except (ImportError, OSError):
+            pass
+    return None
+
+
+native = accelerated_grid()
+
+
+def resolve_targets(bullets, enemies, mode):
+    if not bullets or not enemies:
+        return
+    shots = bullets.sprites()
+    if mode == "original":
+        for shot in shots:
+            yield shot, shot.targets(enemies)
+        return
+    targets = enemies.sprites()
+    if mode == "scan":
+        for shot in shots:
+            overlaps = (e for e in targets if e.alive_health and shot.rect.colliderect(e.rect))
+            yield shot, shot.accept(overlaps)
+        return
+    search = grid if mode == "grid" else native
+    if search is None or mode not in ("grid", "native"):
+        raise ValueError(f"Unavailable collision backend: {mode}")
+    rows = search([s.rect for s in shots], [e.rect for e in targets])
+    for shot, row in zip(shots, rows):
+        # Previous volleys may have removed enemies since this snapshot.
+        yield shot, shot.accept(targets[i] for i in row if targets[i].alive_health)
