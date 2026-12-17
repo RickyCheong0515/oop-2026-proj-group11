@@ -97,10 +97,10 @@ class Game:
         self.player.update(dt, keys)
         if self.pending_fire or keys[pg.K_SPACE]:
             self.pending_fire = False
-            bullet = self.player.shoot()
-            if bullet:
-                self.bullets.add(bullet)
-                self.audio.play("shot")
+            volley = self.player.shoot()
+            if volley:
+                self.bullets.add(*volley)
+                self.audio.play(self.player.weapon.cue)
                 self.effects.muzzle = .065
         self.bullets.update(dt)
         wave = self.enemy_manager.wave
