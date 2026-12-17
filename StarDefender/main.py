@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["pygame-ce"]
+# ///
 """Entry point for desktop Pygame and Pygbag browser builds."""
 import asyncio
 from game import Game
