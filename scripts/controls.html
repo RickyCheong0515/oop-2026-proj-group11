@@ -11,3 +11,92 @@ window.sdBest = value => {
     }
 };
 </script>
+<style>
+#sd-ui {position:fixed; inset:0; z-index:2147483646; pointer-events:none;
+  font: bold 13px system-ui; color:#effbff; user-select:none; -webkit-user-select:none}
+#sd-ui button,#sd-pad {pointer-events:auto; touch-action:none; cursor:pointer;
+  background:#0c1e36ef; color:#92eeff; border:1px solid #387596; border-radius:12px;
+  font:inherit; min-height:44px; min-width:44px; padding:0 10px}
+#sd-ui button:active,#sd-ui button[aria-pressed=true] {background:#176780;color:white}
+#sd-tools {position:absolute; top:max(6px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right));
+  display:flex;gap:5px}
+#sd-pad,#sd-ui #sd-fire {position:absolute;bottom:max(14px,env(safe-area-inset-bottom));
+  width:clamp(92px,29vmin,146px);aspect-ratio:1;border-radius:50%;padding:0}
+#sd-pad {left:max(14px,env(safe-area-inset-left));background:#132c48b3;display:grid;place-items:center}
+#sd-knob {width:43%;height:43%;border-radius:50%;background:#43cce2;box-shadow:0 0 18px #229ddd80}
+#sd-ui #sd-fire {right:max(14px,env(safe-area-inset-right));background:#762d45d9;
+  border:2px solid #ff8793;color:white;font-size:17px;letter-spacing:2px}
+#sd-ui #sd-fire.active {background:#c24754}
+#sd-ui [hidden] {display:none!important}
+#canvas {touch-action:none}
+</style>
+<div id="sd-ui">
+  <div id="sd-tools">
+    <button id="sd-play">Start</button>
+    <button id="sd-retry" hidden>Retry</button>
+    <button id="sd-auto" aria-pressed="false">Auto</button>
+  </div>
+  <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
+  <button id="sd-fire">FIRE</button>
+</div>
+<script>
+(() => {
+  const el = id => document.getElementById("sd-" + id);
+  let move = 0, commands = 0, stick = null, trigger = null, auto = false, state = "";
+  const pad = el("pad"), fire = el("fire");
+  function steer(e) {
+    if (e.pointerId !== stick) return;
+    const rect = pad.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width/2, y = e.clientY - rect.top - rect.height/2;
+    const d = Math.hypot(x,y), scale = Math.min(1, rect.width*.26/(d || 1));
+    el("knob").style.transform = "translate("+x*scale+"px,"+y*scale+"px)";
+    move = 0;
+    if (d < rect.width*.1) return;
+    if (Math.abs(x) > d*.38) move |= x < 0 ? 1 : 2;
+    if (Math.abs(y) > d*.38) move |= y < 0 ? 4 : 8;
+  }
+  pad.onpointerdown = e => {
+    if (stick !== null) return;
+    stick = e.pointerId;
+    pad.setPointerCapture(stick);
+    steer(e);
+  };
+  pad.onpointermove = steer;
+  fire.onpointerdown = e => {
+    if (trigger !== null) return;
+    trigger = e.pointerId;
+    fire.setPointerCapture(trigger);
+    commands |= 512;
+    fire.classList.add("active");
+  };
+  function release(id) {
+    if (stick === id) {
+      move = 0; stick = null; el("knob").style.transform = "";
+    }
+    if (trigger === id) {
+      trigger = null; fire.classList.remove("active");
+    }
+  }
+  for (const node of [pad, fire]) {
+    for (const type of ["pointerup","pointercancel","lostpointercapture"])
+      node.addEventListener(type, e => release(e.pointerId));
+    node.oncontextmenu = e => e.preventDefault();
+  }
+  el("play").onclick = () => commands |= 32;
+  el("retry").onclick = () => commands |= 64;
+  el("auto").onclick = () => {
+    auto = !auto;
+    el("auto").setAttribute("aria-pressed", String(auto));
+  };
+  window.sdRead = next => {
+    if (state !== next) {
+      state = next;
+      el("play").textContent = ({MENU:"Start", PLAYING:"Pause", PAUSED:"Resume", GAME_OVER:"Replay"})[state];
+      el("retry").hidden = state !== "PAUSED";
+    }
+    const bits = commands | move | ((trigger !== null || auto) ? 16 : 0);
+    commands = 0;
+    return bits;
+  };
+})();
+</script>
