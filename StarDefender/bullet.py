@@ -21,10 +21,13 @@ class Bullet(pg.sprite.Sprite):
 
     def targets(self, enemies):
         target = pg.sprite.spritecollideany(self, enemies)
-        if target is None:
-            return ()
-        self.kill()
-        return (target,)
+        return self.accept(() if target is None else (target,))
+
+    def accept(self, overlaps):
+        for target in overlaps:
+            self.kill()
+            return (target,)
+        return ()
 
     def update(self, dt):
         self.position += self.direction * self.speed * dt
@@ -49,7 +52,9 @@ class LaserPulse(Bullet):
         self.rect = self.image.get_rect(center=self.position)
 
     def targets(self, enemies):
-        targets = [enemy for enemy in pg.sprite.spritecollide(self, enemies, False)
-                   if enemy not in self.struck]
+        return self.accept(pg.sprite.spritecollide(self, enemies, False))
+
+    def accept(self, overlaps):
+        targets = [enemy for enemy in overlaps if enemy not in self.struck]
         self.struck.update(targets)
         return targets
