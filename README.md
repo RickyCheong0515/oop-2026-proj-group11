@@ -11,6 +11,10 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+## v1.4
+
+[120 Hz simulation, architecture and stability tests](CHANGELOG.md)
+
 ## v1.3 自適應網頁顯示
 
 - 遊戲內部維持 960×640（3:2）的邏輯座標與碰撞判定。
