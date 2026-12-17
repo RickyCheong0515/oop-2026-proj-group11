@@ -82,3 +82,58 @@ class FleetTests(unittest.TestCase):
                 manager.update(1/120, target)
             self.assertGreater(boss.volley, 0)
             self.assertEqual(len(manager.enemies), 1)
+
+
+class EncounterTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from game import Game
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.addCleanup(pg.quit)
+        self.game = Game(Path(temp.name) / "score.json")
+        self.game.start()
+        self.manager = self.game.enemy_manager
+        self.manager.wave = 5
+        self.manager.remaining = 1
+        self.manager.spawn_timer = 0
+        self.game.advance(10)
+        self.boss = self.manager.boss
+        self.boss.position.xy = (480, self.boss.cruise)
+        self.boss.sync_rect()
+
+    def test_ram_cannot_skip_boss(self):
+        player = self.game.player
+        player.position.xy = self.boss.position
+        self.game.advance(10)
+        self.assertEqual(player.hp, 80)
+        self.assertIs(self.manager.boss, self.boss)
+        self.assertEqual(self.game.score.score, 0)
+
+    def test_laser_kill_cancels_pending_hit_and_advances(self):
+        from bullet import LaserPulse
+        self.boss.take_damage(self.boss.max_hp - 2)
+        self.game.bullets.add(LaserPulse((480, 260)), LaserPulse((480, 260)))
+        self.manager.field.emit(self.game.player.position, [(0, 100)])
+        self.game.advance(10)
+        self.assertFalse(self.manager.field)
+        self.assertEqual(self.game.player.hp, 100)
+        self.assertEqual(self.game.score.score, self.boss.points)
+        self.assertIsNone(self.manager.boss)
+        for _ in range(11):
+            self.game.advance(200)
+        self.assertEqual(self.manager.wave, 6)
+        self.assertGreater(self.manager.remaining, 1)
+
+    def test_pause_and_restart(self):
+        self.manager.field.emit((300, 300), [(0, 180)])
+        orb = next(iter(self.manager.field))
+        self.game.handle_event(pg.event.Event(pg.KEYDOWN, key=pg.K_p))
+        self.game.advance(200)
+        self.game.draw()
+        self.assertEqual(orb.pos.y, 300)
+        self.assertEqual(self.boss.flight, 0)
+        self.game.start()
+        self.assertFalse(self.game.enemy_manager.field)
+        self.assertEqual(self.game.enemy_manager.wave, 1)
