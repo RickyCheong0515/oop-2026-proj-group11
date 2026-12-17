@@ -35,6 +35,7 @@ class Game:
         self.collisions = CollisionManager()
 
     def start(self):
+        self.stepper.reset()
         self.player = Player()
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
@@ -89,15 +90,26 @@ class Game:
         for _ in range(self.stepper.consume(elapsed_ms)):
             self.update(self.stepper.DT)
 
+    def frame(self, elapsed_ms, events):
+        for event in events:
+            previous = self.state
+            player = self.player
+            self.handle_event(event)
+            if not self.running:
+                return
+            if previous != self.state or player is not self.player:
+                # Elapsed time belongs to the previous state or round.
+                self.stepper.reset()
+                elapsed_ms = 0
+        if self.state != State.PAUSED:
+            self.advance(elapsed_ms)
+        self.draw()
+
     async def run(self):
         try:
             while self.running:
                 elapsed_ms = self.clock.tick(0 if self.web else FPS)
-                for event in pg.event.get():
-                    self.handle_event(event)
-                if self.running:
-                    self.advance(elapsed_ms)
-                    self.draw()
+                self.frame(elapsed_ms, pg.event.get())
                 await asyncio.sleep(0)  # Yield control to the browser each frame.
         finally:
             self.score.save()
