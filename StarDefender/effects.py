@@ -45,6 +45,8 @@ class Effects:
         for hit in hits:
             if hit.kind in ("kill", "crash"):
                 self.bursts.append((hit.position, 0, hit.points))
+            if hit.kind == "damage":
+                self.damage = .24
             small = hit.kind == "hit"
             palette = ((112, 227, 255), (238, 251, 255)) if small else (
                 (255, 98, 61), (255, 182, 66), (255, 241, 178))

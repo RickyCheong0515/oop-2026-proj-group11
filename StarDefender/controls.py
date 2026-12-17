@@ -7,7 +7,7 @@ class Keyboard:
     SCANCODES = {
         getattr(pg, 'KSCAN_' + name, code): key
         for name, code, key in (
-            ("M", 16, pg.K_m),
+            ("M", 16, pg.K_m), ("V", 25, pg.K_v),
             ('A', 4, pg.K_a), ('D', 7, pg.K_d), ('P', 19, pg.K_p),
             ('R', 21, pg.K_r), ('S', 22, pg.K_s), ('W', 26, pg.K_w),
             ('RETURN', 40, pg.K_RETURN), ('ESCAPE', 41, pg.K_ESCAPE),
@@ -38,7 +38,7 @@ class Keyboard:
         if key in self.VALID:
             return key
         letter = getattr(event, 'unicode', '').lower()
-        return {ch: ord(ch) for ch in 'wasdprm'}.get(letter)
+        return {ch: ord(ch) for ch in 'wasdprmv'}.get(letter)
 
     def handle(self, event):
         """Update held state; return the key only on its first press."""

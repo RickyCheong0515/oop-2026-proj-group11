@@ -32,6 +32,7 @@ class Game:
         self.running = True
         self.effects = Effects()
         self.audio = SoundBank()
+        self.shake = True
         self.player = Player()
         self.bullets = pg.sprite.Group()
         self.enemy_manager = EnemyManager()
@@ -57,6 +58,8 @@ class Game:
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
+        if key == pg.K_v:
+            self.shake = not self.shake
         if key == pg.K_m:
             self.audio.muted = not self.audio.muted
             if self.audio.muted:
