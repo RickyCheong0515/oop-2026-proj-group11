@@ -20,6 +20,7 @@ class Game:
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
         pg.display.set_caption('STAR DEFENDER | AOOP 1.7')
+        self.fullscreen = False
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
         pg.key.stop_text_input()
@@ -63,9 +64,25 @@ class Game:
         self.state = State.PLAYING
         self.audio.play("wave")
 
+    def toggle_display(self):
+        flags = 0 if self.fullscreen else pg.FULLSCREEN | pg.SCALED
+        try:
+            self.screen = pg.display.set_mode((WIDTH, HEIGHT), flags)
+            self.fullscreen = not self.fullscreen
+        except pg.error:
+            self.screen = pg.display.set_mode((WIDTH, HEIGHT))
+            self.fullscreen = False
+        self.renderer.screen = self.screen
+        self.keyboard.clear()
+        self.stepper.reset()
+
     def handle_event(self, event):
         if event.type == pg.QUIT:
             self.running = False
+            return
+        if (not self.web and event.type == pg.KEYDOWN and event.key == pg.K_f
+                and not getattr(event, "repeat", False)):
+            self.toggle_display()
             return
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
