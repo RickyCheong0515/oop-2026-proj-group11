@@ -40,3 +40,25 @@ class Gunner(Enemy):
         super().draw(screen)
         if self.reload <= .32 and self.rect.bottom < 510:
             pg.draw.circle(screen, WHITE, self.rect.midbottom, 6, 2)
+
+
+class Corsair(Gunner):
+    accent = (192, 126, 255)
+
+    def __init__(self, position, wave=3):
+        super().__init__(position, wave)
+        self.points = 250
+        self.interval = 2.05
+        self.image.fill((0, 0, 0, 0))
+        hull = [(1, 22), (12, 1), (30, 1), (41, 22), (35, 40), (21, 29), (7, 40)]
+        pg.draw.polygon(self.image, (70, 46, 127), hull)
+        pg.draw.polygon(self.image, self.accent, hull, 2)
+        for x in (12, 21, 30):
+            pg.draw.line(self.image, WHITE, (x, 15), (x, 23), 3)
+
+    def update(self, dt):
+        super().update(dt)
+        self.move(125 * math.cos(self.age * 2.4) * dt, 0)
+
+    def pattern(self, target):
+        return fan(pg.Vector2(0, 178), 3, 23)
