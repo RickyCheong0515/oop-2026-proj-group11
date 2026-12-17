@@ -17,7 +17,7 @@ class EnemyFactory:
     def create(self, wave, index=0):
         if wave % 5 == 0:
             return BOSSES[(wave // 5 - 1) % len(BOSSES)](wave)
-        fast_chance = min(0.24 + 0.055 * wave, 0.65)
+        fast_chance = min(0.18 + 0.035 * wave, 0.45)
         kind = FastEnemy if self.rng.random() < fast_chance else BasicEnemy
         if wave >= 2 and index % 5 == 1:
             kind = Gunner
@@ -55,7 +55,7 @@ class EnemyManager:
                 self.enemies.add(self.factory.create(self.wave, self.spawned))
                 self.spawned += 1
                 self.remaining -= 1
-                self.spawn_timer = max(0.23, 0.83 - self.wave * 0.045)
+                self.spawn_timer = max(0.42, 1.04 - self.wave * 0.045)
         elif not self.enemies:
             self.intermission += dt
             if self.intermission >= 2:
