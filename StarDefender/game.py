@@ -6,7 +6,8 @@ from effects import Effects
 import pygame as pg
 from controls import Keyboard
 from entities import Player
-from managers import CollisionManager, EnemyManager, ScoreManager
+from managers import CollisionManager, EnemyManager
+from scores import ScoreManager
 from renderer import Renderer
 from settings import WIDTH, HEIGHT, FPS
 
@@ -35,7 +36,7 @@ class Game:
         self.player = Player()
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
-        self.score.score = 0
+        self.score.reset_round()
         self.effects.particles.clear()
         self.state = State.PLAYING
 
