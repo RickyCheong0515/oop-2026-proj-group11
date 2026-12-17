@@ -69,5 +69,5 @@ class GridTests(unittest.TestCase):
             return (log, score.score, [e.hp for e in targets], [s.alive() for s in projectiles])
         for seed in range(12):
             expected = run("original", seed)
-            for mode in ["scan", "grid"] + (["native"] if native else []):
+            for mode in ["scan", "rect", "grid"] + (["native"] if native else []):
                 self.assertEqual(run(mode, seed), expected)

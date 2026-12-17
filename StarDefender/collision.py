@@ -48,6 +48,12 @@ def resolve_targets(bullets, enemies, mode):
             yield shot, shot.targets(enemies)
         return
     targets = enemies.sprites()
+    if mode == "rect":
+        rects = [e.rect for e in targets]
+        for shot in shots:
+            indices = shot.rect.collidelistall(rects)
+            yield shot, shot.accept(targets[i] for i in indices if targets[i].alive_health)
+        return
     if mode == "scan":
         for shot in shots:
             overlaps = (e for e in targets if e.alive_health and shot.rect.colliderect(e.rect))
