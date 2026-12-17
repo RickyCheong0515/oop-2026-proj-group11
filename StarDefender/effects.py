@@ -14,7 +14,10 @@ class Effects:
             star[1] = (star[1] + star[2] * dt) % HEIGHT
 
     def update(self, hits, dt):
-        for x, y in hits:
+        for hit in hits:
+            if hit.kind not in ("kill", "crash"):
+                continue
+            x, y = hit.position
             for _ in range(12):
                 velocity = pg.Vector2(self.rng.uniform(-140, 140), self.rng.uniform(-140, 140))
                 self.particles.append([pg.Vector2(x, y), velocity, 0.45])
