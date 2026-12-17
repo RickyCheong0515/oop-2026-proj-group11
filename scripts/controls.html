@@ -88,6 +88,15 @@ window.sdBest = value => {
     auto = !auto;
     el("auto").setAttribute("aria-pressed", String(auto));
   };
+  function reset() {
+    release(stick);
+    release(trigger);
+    commands = 1024;
+  }
+  window.addEventListener("blur", reset);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+  window.addEventListener("pagehide", reset);
+  window.addEventListener("resize", () => { release(stick); release(trigger); });
   window.sdRead = next => {
     if (state !== next) {
       state = next;
