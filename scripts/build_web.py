@@ -60,8 +60,8 @@ def responsive_html(html):
         }}
     </style>
     """
-    html = re.sub(r'<meta name="viewport"[^>]*>', '', html)
-    css += '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    html = re.sub(r'(?m)^[ \t]*<meta name="viewport"[^>]*>', '', html)
+    css = css.rstrip() + '<meta name="viewport" content="width=device-width, initial-scale=1">'
     # The template references an absent BrowserFS bundle. This build unpacks via tarfile.
     html = re.sub(r'<script src="https://pygame-web.github.io/cdn/0.9.3/+browserfs.min.js"></script>', '', html)
     controls = Path(__file__).with_name("controls.html").read_text(encoding="utf-8")
