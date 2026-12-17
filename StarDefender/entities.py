@@ -122,6 +122,11 @@ class Enemy(Entity, ABC):
                 self.highlight = self.image.copy()
                 self.highlight.fill((190, 190, 190), special_flags=pg.BLEND_RGB_ADD)
 
+    persistent = False
+
+    def attack(self, field, target):
+        """Unarmed enemies only deal contact damage."""
+
     def move(self, dx, dy):
         self.position += pg.Vector2(dx, dy)
         self.position.x = max(self.rect.width / 2, min(WIDTH - self.rect.width / 2, self.position.x))
