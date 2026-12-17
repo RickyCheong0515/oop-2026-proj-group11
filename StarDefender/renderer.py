@@ -143,6 +143,7 @@ class Renderer:
                     self.text(f"+{points}", 22, (int(x), int(y-12-age*62)), tint, True)
             if game.notice_time:
                 self.text(game.notice, 24, (WIDTH//2, PLAY_TOP + 22), WHITE, True)
+            game.enemy_manager.field.draw(self.screen)
             self.damage_feedback(game)
             self.hud(game)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:

@@ -9,7 +9,7 @@ from soundfx import SoundBank
 import pygame as pg
 from controls import Keyboard
 from entities import Player
-from managers import CollisionManager, EnemyManager
+from managers import CollisionManager, EnemyManager, Impact
 from scores import ScoreManager
 from renderer import Renderer
 from settings import WIDTH, HEIGHT, FPS
@@ -117,10 +117,14 @@ class Game:
                 self.effects.muzzle = .065
         self.bullets.update(dt)
         wave = self.enemy_manager.wave
-        self.enemy_manager.update(dt)
+        self.enemy_manager.update(dt, self.player.position)
         if self.enemy_manager.wave != wave:
             self.audio.play("wave")
         hits = self.collisions.resolve(self.player, self.bullets, self.enemy_manager.enemies, self.score)
+        if not self.enemy_manager.remaining and not self.enemy_manager.enemies:
+            self.enemy_manager.field.empty()
+        elif self.enemy_manager.field.strike(self.player):
+            hits.append(Impact("damage", self.player.rect.center))
         self.drops.spawn(hits)
         self.effects.update(hits, dt)
         for cue in dict.fromkeys("kill" if h.kind == "crash" else h.kind for h in hits):

@@ -1,6 +1,7 @@
 """Wave spawning, collisions and persistent scoring."""
 from scores import ScoreManager  # compatibility for existing callers
 import random
+from barrage import Barrage
 from typing import NamedTuple
 import pygame as pg
 from entities import BasicEnemy, FastEnemy
@@ -21,13 +22,18 @@ class EnemyManager:
     def __init__(self, rng=None):
         self.factory = EnemyFactory(rng or random.Random())
         self.enemies = pg.sprite.Group()
+        self.field = Barrage()
         self.wave = 1
         self.remaining = 7
         self.spawn_timer = 0.75
         self.intermission = 0.0
 
-    def update(self, dt):
+    def update(self, dt, target=None):
+        self.field.update(dt)
         self.enemies.update(dt)
+        if target is not None:
+            for enemy in self.enemies:
+                enemy.attack(self.field, target)
         if self.remaining > 0:
             self.spawn_timer -= dt
             if self.spawn_timer <= 0:
