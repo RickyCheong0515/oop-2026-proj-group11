@@ -75,7 +75,7 @@ class Renderer:
         pg.draw.rect(self.screen, (22, 70, 97), button, border_radius=8)
         pg.draw.rect(self.screen, CYAN, button, 1, border_radius=8)
         self.text(hint, 28, button.center, WHITE, True)
-        self.text('WASD / Arrows   |   SPACE: Fire   |   M: Sound   |   V: Shake', 22, (WIDTH//2, 465), MUTED, True)
+        self.text('WASD / Arrows   |   SPACE: Fire   |   F: Fullscreen   |   M: Sound', 22, (WIDTH//2, 465), MUTED, True)
 
     def boss_hud(self, boss):
         color = boss.accent if boss.phase == 1 else RED

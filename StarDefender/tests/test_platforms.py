@@ -44,3 +44,33 @@ class InputTests(unittest.TestCase):
         self.assertFalse(blur)
         keys.clear()
         self.assertFalse(keys[pg.K_LEFT])
+
+
+class DisplayTests(unittest.TestCase):
+    def test_unsupported_fullscreen_restores_window(self):
+        from unittest.mock import patch
+        import pygame as pg
+        from game import Game
+        from settings import WIDTH, HEIGHT
+        game = Game.__new__(Game)
+        game.fullscreen = False
+        game.renderer = Mock()
+        game.keyboard = Mock()
+        game.stepper = Mock()
+        surface = pg.Surface((WIDTH, HEIGHT))
+        with patch("pygame.display.set_mode", side_effect=[pg.error("unsupported"), surface]):
+            game.toggle_display()
+        self.assertIs(game.renderer.screen, surface)
+        self.assertFalse(game.fullscreen)
+
+    def test_browser_injection_is_idempotent(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+        self.addCleanup(sys.path.pop, 0)
+        from build_web import responsive_html
+        html = responsive_html('<html><head></head><body></body></html>')
+        self.assertIn("window.sdRead", html)
+        self.assertIn("window.sdBest", html)
+        self.assertIn("window.sdCue", html)
+        self.assertEqual(html, responsive_html(html))
