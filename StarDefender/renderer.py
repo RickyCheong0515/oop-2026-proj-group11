@@ -42,7 +42,7 @@ class Renderer:
             self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
         self.text("V: Shake " + ("ON" if game.shake else "OFF"), 22, (770, 10), MUTED)
         self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
-        self.text('P: Pause / R: Restart', 22, (770, 65), MUTED)
+        self.text('P: Pause / R: Restart', 22, (770, 58), MUTED)
 
     def overlay(self, title, subtitle, hint, extra=''):
         shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -60,7 +60,7 @@ class Renderer:
         pg.draw.rect(self.screen, (22, 70, 97), button, border_radius=8)
         pg.draw.rect(self.screen, CYAN, button, 1, border_radius=8)
         self.text(hint, 28, button.center, WHITE, True)
-        self.text('WASD / Arrows  •  SPACE: Fire  •  P: Pause', 22, (WIDTH//2, 465), MUTED, True)
+        self.text('WASD / Arrows   |   SPACE: Fire   |   M: Sound   |   V: Shake', 22, (WIDTH//2, 465), MUTED, True)
 
     def damage_feedback(self, game):
         strength = game.effects.damage / .24
@@ -131,7 +131,7 @@ class Renderer:
                 pg.draw.line(self.screen, CYAN, (WIDTH//2-reach, HEIGHT//2+32),
                              (WIDTH//2+reach, HEIGHT//2+32), 2)
             elif game.state == State.PAUSED:
-                self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart')
+                self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart   |   M: Sound   |   V: Shake')
             elif game.state == State.GAME_OVER:
                 self.overlay('GAME OVER', f'Score: {game.score.score}   |   Wave: {game.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {game.score.highscore}' + (' (save failed)' if game.score.save_error else ''))
         pg.display.flip()
