@@ -36,6 +36,12 @@ class EnemyManager:
         self.spawn_timer = 0.75
         self.intermission = 0.0
 
+    @property
+    def boss(self):
+        if self.wave % 5:
+            return None
+        return next(iter(self.enemies), None)
+
     def update(self, dt, target=None):
         self.field.update(dt)
         self.enemies.update(dt)
