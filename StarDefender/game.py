@@ -1,5 +1,6 @@
 """Game loop, game state, HUD and original procedural graphics."""
 from states import State
+from timing import FixedStep
 import asyncio
 import sys
 from effects import Effects
@@ -22,6 +23,7 @@ class Game:
         pg.key.stop_text_input()
         self.keyboard = Keyboard()
         self.clock = pg.time.Clock()
+        self.stepper = FixedStep()
         self.renderer = Renderer(self.screen)
         self.score = ScoreManager(score_path)
         self.state = State.MENU
@@ -83,14 +85,18 @@ class Game:
     def draw(self):
         self.renderer.draw(self)
 
+    def advance(self, elapsed_ms):
+        for _ in range(self.stepper.consume(elapsed_ms)):
+            self.update(self.stepper.DT)
+
     async def run(self):
         try:
             while self.running:
-                dt = min(self.clock.tick(0 if self.web else FPS) / 1000, 0.05)
+                elapsed_ms = self.clock.tick(0 if self.web else FPS)
                 for event in pg.event.get():
                     self.handle_event(event)
                 if self.running:
-                    self.update(dt)
+                    self.advance(elapsed_ms)
                     self.draw()
                 await asyncio.sleep(0)  # Yield control to the browser each frame.
         finally:
