@@ -95,10 +95,10 @@ class Renderer:
                 pg.draw.circle(self.screen, COLORS[item.kind], item.rect.center, radius, 1)
             game.drops.items.draw(self.screen)
             for bullet in game.bullets:
-                if bullet.rect.height > 50:
+                if not bullet.trail_length:
                     continue
                 tail = bullet.position - bullet.direction * 10
-                pg.draw.line(self.screen, (25, 92, 152), tail, tail - bullet.direction * 23, 2)
+                pg.draw.line(self.screen, (25, 92, 152), tail, tail - bullet.direction * bullet.trail_length, 2)
                 pg.draw.line(self.screen, CYAN, tail, tail - bullet.direction * 10, 3)
             game.bullets.draw(self.screen)
             for enemy in game.enemy_manager.enemies:
