@@ -62,3 +62,68 @@ class Corsair(Gunner):
 
     def pattern(self, target):
         return fan(pg.Vector2(0, 178), 3, 23)
+
+
+class Flagship(Enemy):
+    persistent = True
+    name = "IRON GUARDIAN"
+    accent = (255, 163, 66)
+    cruise = 192
+
+    def __init__(self, wave):
+        rank = wave // 5
+        super().__init__((WIDTH/2, -50), (158, 88), min(20 + 8*rank, 100),
+                         105, 1500 + 500*rank)
+        self.reload = .95
+        self.volley = 0
+        self.flight = 0
+        self.paint()
+
+    def paint(self):
+        for side in (1, -1):
+            def reflect(points):
+                return [(79 + side*x, y) for x, y in points]
+            wing = reflect([(12, 26), (49, 8), (76, 3), (71, 49), (56, 75),
+                            (47, 52), (21, 62)])
+            pg.draw.polygon(self.image, (53, 43, 87), wing)
+            pg.draw.polygon(self.image, self.accent, wing, 2)
+            for i in range(3):
+                pg.draw.line(self.image, self.accent, *reflect([(42+i*7, 24), (36+i*7, 40)]), 3)
+            pg.draw.circle(self.image, WHITE, (79+side*55, 49), 4)
+        hull = [(79, 2), (110, 32), (102, 62), (79, 86), (56, 62), (48, 32)]
+        pg.draw.polygon(self.image, (91, 43, 72), hull)
+        pg.draw.polygon(self.image, self.accent, hull, 3)
+        pg.draw.circle(self.image, (12, 18, 40), (79, 43), 20)
+        pg.draw.circle(self.image, self.accent, (79, 43), 16, 2)
+
+    @property
+    def phase(self):
+        return 2 if self.hp * 2 <= self.max_hp else 1
+
+    def update(self, dt):
+        self.age += dt
+        self.flash = max(0, self.flash-dt)
+        if self.position.y < self.cruise:
+            self.move(0, min(self.speed*dt, self.cruise-self.position.y))
+            return
+        self.flight += dt * (1 if self.phase == 1 else 1.35)
+        self.position.x = WIDTH/2 + 290 * math.sin(self.flight * .68)
+        self.sync_rect()
+        self.reload -= dt
+
+    def pattern(self, target):
+        axis = pg.Vector2(0, 165 + 15*self.phase)
+        return fan(axis, 7 if self.phase == 1 else 11, 12)
+
+    def attack(self, field, target):
+        if self.reload <= 0:
+            field.emit(self.rect.midbottom, self.pattern(target))
+            self.volley += 1
+            self.reload += 1.35 if self.phase == 1 else .92
+
+    def draw(self, screen):
+        screen.blit(self.highlight if self.flash else self.image, self.rect)
+        radius = 6 + int(3*math.sin(self.age*8))
+        pg.draw.circle(screen, WHITE if self.reload < .32 else self.accent, self.rect.center, radius)
+        if self.reload < .32:
+            pg.draw.circle(screen, self.accent, self.rect.midbottom, 10, 2)

@@ -2,7 +2,7 @@
 from scores import ScoreManager  # compatibility for existing callers
 import random
 from barrage import Barrage
-from fleet import Gunner, Corsair
+from fleet import Gunner, Corsair, Flagship
 from typing import NamedTuple
 import pygame as pg
 from entities import BasicEnemy, FastEnemy
@@ -14,6 +14,8 @@ class EnemyFactory:
         self.rng = rng
 
     def create(self, wave, index=0):
+        if wave % 5 == 0:
+            return Flagship(wave)
         fast_chance = min(0.24 + 0.055 * wave, 0.65)
         kind = FastEnemy if self.rng.random() < fast_chance else BasicEnemy
         if wave >= 2 and index % 5 == 1:
@@ -52,7 +54,7 @@ class EnemyManager:
             if self.intermission >= 2:
                 self.wave += 1
                 self.spawned = 0
-                self.remaining = min(5 + self.wave * 2, 35)
+                self.remaining = 1 if self.wave % 5 == 0 else min(5 + self.wave * 2, 35)
                 self.spawn_timer = 0.25
                 self.intermission = 0
 
@@ -83,8 +85,9 @@ class CollisionManager:
                 if player.take_damage(10):
                     events.append(Impact("damage", player.rect.center))
             elif enemy.rect.colliderect(player.rect):
-                events.append(Impact("crash", tuple(enemy.position)))
-                enemy.kill()
+                if not enemy.persistent:
+                    events.append(Impact("crash", tuple(enemy.position)))
+                    enemy.kill()
                 if player.take_damage(20):
                     events.append(Impact("damage", player.rect.center))
         return events
