@@ -2,6 +2,7 @@
 from scores import ScoreManager  # compatibility for existing callers
 import random
 from barrage import Barrage
+from fleet import Gunner
 from typing import NamedTuple
 import pygame as pg
 from entities import BasicEnemy, FastEnemy
@@ -12,9 +13,11 @@ class EnemyFactory:
     def __init__(self, rng):
         self.rng = rng
 
-    def create(self, wave):
+    def create(self, wave, index=0):
         fast_chance = min(0.24 + 0.055 * wave, 0.65)
         kind = FastEnemy if self.rng.random() < fast_chance else BasicEnemy
+        if wave >= 2 and index % 5 == 1:
+            kind = Gunner
         return kind((self.rng.randint(35, WIDTH - 35), -30), wave)
 
 
@@ -25,6 +28,7 @@ class EnemyManager:
         self.field = Barrage()
         self.wave = 1
         self.remaining = 7
+        self.spawned = 0
         self.spawn_timer = 0.75
         self.intermission = 0.0
 
@@ -37,13 +41,15 @@ class EnemyManager:
         if self.remaining > 0:
             self.spawn_timer -= dt
             if self.spawn_timer <= 0:
-                self.enemies.add(self.factory.create(self.wave))
+                self.enemies.add(self.factory.create(self.wave, self.spawned))
+                self.spawned += 1
                 self.remaining -= 1
                 self.spawn_timer = max(0.23, 0.83 - self.wave * 0.045)
         elif not self.enemies:
             self.intermission += dt
             if self.intermission >= 2:
                 self.wave += 1
+                self.spawned = 0
                 self.remaining = min(5 + self.wave * 2, 35)
                 self.spawn_timer = 0.25
                 self.intermission = 0
