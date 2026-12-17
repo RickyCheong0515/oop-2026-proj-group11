@@ -4,6 +4,7 @@ from timing import FixedStep
 import asyncio
 import sys
 from effects import Effects
+from soundfx import SoundBank
 import pygame as pg
 from controls import Keyboard
 from entities import Player
@@ -30,12 +31,15 @@ class Game:
         self.state = State.MENU
         self.running = True
         self.effects = Effects()
+        self.audio = SoundBank()
         self.player = Player()
         self.bullets = pg.sprite.Group()
         self.enemy_manager = EnemyManager()
         self.collisions = CollisionManager()
 
     def start(self):
+        self.audio.stop()
+        self.audio.load()
         self.stepper.reset()
         self.pending_fire = False
         self.player = Player()
@@ -80,10 +84,13 @@ class Game:
             bullet = self.player.shoot()
             if bullet:
                 self.bullets.add(bullet)
+                self.audio.play("shot")
         self.bullets.update(dt)
         self.enemy_manager.update(dt)
         hits = self.collisions.resolve(self.player, self.bullets, self.enemy_manager.enemies, self.score)
         self.effects.update(hits, dt)
+        for cue in dict.fromkeys("kill" if h.kind == "crash" else h.kind for h in hits):
+            self.audio.play(cue)
         if not self.player.alive_health:
             self.score.save()
             self.state = State.GAME_OVER
