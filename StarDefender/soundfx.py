@@ -57,8 +57,8 @@ class SoundBank:
         try:
             if not pg.mixer.get_init():
                 pg.mixer.init()
-            self.sounds = {k: pg.mixer.Sound(file=BytesIO(synth(k))) for k in CUES}
-        except (pg.error, OSError, NotImplementedError):
+            self.sounds = {k: pg.mixer.Sound(BytesIO(synth(k))) for k in CUES}
+        except (pg.error, OSError, RuntimeError, TypeError):
             self.sounds.clear()
 
     def play(self, name):
