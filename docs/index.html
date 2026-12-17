@@ -1,13 +1,13 @@
 <html lang="en-us"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
 
 print("""
-Loading stardefender from stardefender.apk
+Loading Star Defender from stardefender.apk
     Pygbag Version : 0.9.3
     Template Version : 0.9.3
     Python  : 3.12
     CDN URL : https://pygame-web.github.io/cdn/0.9.3/
-    Screen  : 1280x720
-    Title   : stardefender
+    Screen  : 960x640
+    Title   : Star Defender
     Folder  : stardefender
     Authors : pgw
     SPDX-License-Identifier: cookiecutter.spdx
@@ -156,9 +156,9 @@ config = {
     cdn : "https://pygame-web.github.io/cdn/0.9.3/",
     autorun : 0,
     PYBUILD : "3.12",
-    fb_ar   :  1.77,
-    fb_width : "1280",
-    fb_height : "720"
+    fb_ar   :  1.5,
+    fb_width : "960",
+    fb_height : "640"
 }
 
 function show_infobox() {
@@ -178,7 +178,7 @@ function show_infobox() {
 
 </script>
 
-    <title>stardefender</title>
+    <title>Star Defender</title>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -286,6 +286,32 @@ function show_infobox() {
 
     <script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
 
+
+    <style id="star-defender-responsive">
+        html, body {
+            width: 100%; height: 100%; margin: 0 !important;
+            padding: 0 !important; overflow: hidden !important;
+            background: #070c1c !important;
+            overscroll-behavior: none;
+        }
+        #canvas {
+            position: fixed !important;
+            inset: auto !important;
+            top: 50% !important; left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            width: min(100vw, 150.0000000000vh) !important;
+            height: min(100vh, 66.6666666667vw) !important;
+            width: min(100vw, 150.0000000000dvh) !important;
+            height: min(100dvh, 66.6666666667vw) !important;
+            max-width: none !important; max-height: none !important;
+            aspect-ratio: 960 / 640 !important;
+            object-fit: contain !important;
+            margin: 0 !important; padding: 0 !important;
+            border: 0 !important;
+            background: #070c1c;
+        }
+    </style>
+    
 </head>
 
 <body>
@@ -307,8 +333,8 @@ height="1px"
     </canvas>
 
     <canvas class="emscripten" id="canvas3d"
-width="1280px"
-height="720px"
+width="960px"
+height="640px"
     oncontextmenu="event.preventDefault()" tabindex=1 hidden>
     </canvas>
 
