@@ -2,6 +2,14 @@
 
 依四份 ZIP 的實際內容重建，提交時間代表整理時間。v1.0 沿用 main 的 55d5d62。兩份 Pages 封裝比對時先移除外層 StarDefender_GitHub/。未標版號的 Pages 版由 game.py 視窗標題 AOOP 1.2 確認。
 
+## v1.8　觸控操作、全螢幕與最高分保存
+
+- 網頁版按 Start 開始。左側搖桿支援八方向移動，右側按住 FIRE 連射，Auto 切換自動射擊。Pause 暫停，Resume 繼續，暫停時可按 Retry 重玩。SFX 切換聲音，Shake 切換震動。切換分頁會暫停遊戲。
+- 直向長螢幕加大顯示血量、波次與分數。橫向時控制區留在遊戲畫面兩側。鍵盤仍可搭配觸控使用。
+- 網頁按 Full 或 F 切換全螢幕，瀏覽器不支援時隱藏 Full。桌面版按 F 切換。網頁需連線下載 Pygbag 執行環境。
+- 網頁最高分保存在目前瀏覽器同源的 localStorage，鍵名為 star-defender.best.v1。清除網站資料會清除紀錄。若儲存不可用，會顯示 Session only。桌面版沿用 JSON。存檔範圍限最高分，不含當前關卡、裝備或跨裝置同步。
+- 安裝 Chrome 與 Playwright 後，執行 python scripts/check_browser.py 測試 docs 內的建置成品。
+
 ## v1.7　新敵機與首領戰
 
 第 2 波起，橘色 Gunner 會朝開火時的玩家位置射擊。第 3 波起，紫色 Corsair 會左右移動，向下發射三路扇形彈。看到炮口亮起時準備移動。紅色敵彈命中機身中央扣 10 HP，護盾可擋彈。敵機碰撞仍使用原本的船體判定。
