@@ -127,3 +127,33 @@ class Flagship(Enemy):
         pg.draw.circle(screen, WHITE if self.reload < .32 else self.accent, self.rect.center, radius)
         if self.reload < .32:
             pg.draw.circle(screen, self.accent, self.rect.midbottom, 10, 2)
+
+
+class PhantomHunter(Flagship):
+    name = "PHANTOM HUNTER"
+    accent = (187, 127, 255)
+
+    def pattern(self, target):
+        axis = aimed(self.rect.midbottom, target, 210)
+        return fan(axis, 3 if self.phase == 1 else 5, 16)
+
+
+class VoidDestroyer(Flagship):
+    name = "VOID DESTROYER"
+    accent = (86, 233, 207)
+
+    def pattern(self, target):
+        return ring(155, 16 if self.phase == 1 else 24, self.volley*11)
+
+
+class StellarOverlord(Flagship):
+    name = "STELLAR OVERLORD"
+    accent = (255, 88, 134)
+
+    def pattern(self, target):
+        shots = ring(150, 14, self.volley*17)
+        axis = aimed(self.rect.midbottom, target, 220)
+        return shots + fan(axis, 3 if self.phase == 1 else 5, 12)
+
+
+BOSSES = (Flagship, PhantomHunter, VoidDestroyer, StellarOverlord)

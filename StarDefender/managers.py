@@ -2,7 +2,7 @@
 from scores import ScoreManager  # compatibility for existing callers
 import random
 from barrage import Barrage
-from fleet import Gunner, Corsair, Flagship
+from fleet import Gunner, Corsair, BOSSES
 from typing import NamedTuple
 import pygame as pg
 from entities import BasicEnemy, FastEnemy
@@ -15,7 +15,7 @@ class EnemyFactory:
 
     def create(self, wave, index=0):
         if wave % 5 == 0:
-            return Flagship(wave)
+            return BOSSES[(wave // 5 - 1) % len(BOSSES)](wave)
         fast_chance = min(0.24 + 0.055 * wave, 0.65)
         kind = FastEnemy if self.rng.random() < fast_chance else BasicEnemy
         if wave >= 2 and index % 5 == 1:
