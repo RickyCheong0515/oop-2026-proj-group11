@@ -7,6 +7,10 @@ from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANG
 class Renderer:
     def __init__(self, screen):
         self.screen = screen
+        self.glow = pg.Surface((96, 96), pg.SRCALPHA)
+        for radius in range(48, 0, -1):
+            intensity = (1 - radius / 48) ** 2
+            pg.draw.circle(self.glow, (255, 123, 37, round(240 * intensity)), (48, 48), radius)
         self.fonts = {size: pg.font.Font(None, size) for size in (22, 24, 28, 34, 44, 72)}
 
     def text(self, text, size, pos, color=WHITE, center=False):
@@ -99,10 +103,14 @@ class Renderer:
                 radius = int(175 * game.effects.muzzle)
                 pg.draw.line(self.screen, CYAN, (x-radius, y), (x+radius, y), 3)
                 pg.draw.circle(self.screen, WHITE, (x, y), radius//2)
+            for pos, age, _ in game.effects.bursts:
+                if age < .3:
+                    self.glow.set_alpha(round(255 * (1 - age / .3)))
+                    self.screen.blit(self.glow, self.glow.get_rect(center=pos))
             for spark in game.effects.particles:
                 ratio = spark.life / spark.duration
                 color = tuple(int(c * ratio) for c in spark.color)
-                tail = spark.pos - spark.velocity * .032
+                tail = spark.pos - spark.velocity * .055
                 pg.draw.line(self.screen, color, spark.pos, tail, 1 + int(ratio * 2))
             for (x, y), age, points in game.effects.bursts:
                 if age < .22:
