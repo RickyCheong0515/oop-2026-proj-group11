@@ -8,6 +8,13 @@ class WebInput:
     def __init__(self, window):
         self.window = window
         self.held = set()
+        self.last_stats = None
+
+    def stats(self, hp, wave, score):
+        values = (hp, wave, score)
+        if values != self.last_stats:
+            self.window.sdStats(*values)
+            self.last_stats = values
 
     def poll(self, state):
         bits = int(self.window.sdRead(state.name))
