@@ -88,10 +88,11 @@ def sample(manager, shots, targets):
 
 def main():
     modes = ["original", "scan", "rect", "grid"] + (["native"] if native else [])
+    modes.append("auto")
     engines = {m: Baseline() if m == "original" else CollisionManager(m) for m in modes}
     sizes = [(6, 4), (16, 8), (16, 1), (50, 50), (125, 125), (250, 250),
              (500, 500), (2500, 2500)]
-    out = Path(__file__).with_name("results.csv")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("results.csv")
     with out.open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["shots", "enemies", "engine", "runs", "median_ms", "p95_ms"])
