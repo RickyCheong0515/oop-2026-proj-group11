@@ -33,6 +33,8 @@ class Renderer:
         audio = "OFF" if game.audio.muted else ("ON" if game.audio.sounds else "N/A")
         pg.draw.rect(self.screen, (12, 24, 44), (0, 0, WIDTH, PLAY_TOP))
         pg.draw.line(self.screen, (35, 76, 105), (0, PLAY_TOP - 1), (WIDTH, PLAY_TOP - 1))
+        if game.score.web and game.score.save_error:
+            self.text("Session only", 22, (100, 56), ORANGE)
         self.text('HULL', 22, (24, 12), MUTED)
         pg.draw.rect(self.screen, (48, 57, 77), (24, 39, 175, 12), border_radius=6)
         if game.player.hp:
