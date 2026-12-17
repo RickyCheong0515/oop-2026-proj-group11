@@ -39,3 +39,16 @@ class Barrage(pg.sprite.Group):
                 if player.take_damage(10):
                     damaged = True
         return damaged
+
+
+def aimed(origin, target, speed):
+    offset = pg.Vector2(target) - origin
+    return offset.normalize() * speed if offset.length_squared() else pg.Vector2(0, speed)
+
+
+def fan(axis, count, spacing):
+    return [axis.rotate((i - (count-1)/2) * spacing) for i in range(count)]
+
+
+def ring(speed, count, angle=0):
+    return [pg.Vector2(0, speed).rotate(angle + i*360/count) for i in range(count)]
