@@ -103,7 +103,7 @@ class Renderer:
     def draw(self, game):
         self.background(game)
         if game.state == State.MENU:
-            self.overlay('STAR DEFENDER', 'Collect drops to upgrade your ship.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
+            self.overlay('STAR DEFENDER', 'Dodge red orbs. Boss every 5 waves.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
             for item in game.drops.items:
                 radius = 21 + round(2 * math.sin(game.effects.age * 6))
