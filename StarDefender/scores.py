@@ -3,18 +3,43 @@ import sys
 from pathlib import Path
 
 
+class BrowserScores:
+    """Use a per-project key and leave a working in-memory score on failure."""
+    def __init__(self, window):
+        self.window = window
+
+    def read(self):
+        result = str(self.window.sdBest(-1))
+        if result == "unavailable":
+            raise OSError("Storage unavailable")
+        return max(0, int(result))
+
+    def write(self, score):
+        result = str(self.window.sdBest(score))
+        if result == "unavailable":
+            raise OSError("Storage unavailable")
+        return int(result)
+
+
 class ScoreManager:
-    def __init__(self, path=None):
-        # Browser virtual files are not durable; keep the best score for this session.
-        self.web = sys.platform == 'emscripten' and path is None
+    def __init__(self, path=None, browser=None):
+        self.web = browser is not None or (sys.platform == 'emscripten' and path is None)
+        if self.web and browser is None:
+            import platform
+            browser = BrowserScores(platform.window)
+        self.browser = browser
         self.path = Path(path) if path is not None else Path(__file__).resolve().parent / 'data' / 'highscore.json'
         self.score = 0
-        self.highscore = self.load()
         self.save_error = False
+        self.highscore = self.load()
 
     def load(self):
         if self.web:
-            return 0
+            try:
+                return self.browser.read()
+            except (OSError, ValueError, AttributeError, TypeError):
+                self.save_error = True
+                return 0
         try:
             value = json.loads(self.path.read_text(encoding='utf-8')).get('highscore', 0)
             return max(0, int(value))
@@ -28,9 +53,16 @@ class ScoreManager:
         self.score += max(0, points)
         if self.score > self.highscore:
             self.highscore = self.score
+            if self.web:
+                self.save()
 
     def save(self):
         if self.web:
+            try:
+                self.highscore = max(self.highscore, self.browser.write(self.highscore))
+                self.save_error = False
+            except (OSError, ValueError, AttributeError, TypeError):
+                self.save_error = True
             return
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)

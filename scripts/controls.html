@@ -1,0 +1,13 @@
+<script>
+window.sdBest = value => {
+    try {
+        const key = "star-defender.best.v1";
+        const old = Number(localStorage.getItem(key));
+        const best = Number.isSafeInteger(old) && old >= 0 ? old : 0;
+        if (value > best) localStorage.setItem(key, String(value));
+        return String(Math.max(best, value));
+    } catch {
+        return "unavailable";
+    }
+};
+</script>
