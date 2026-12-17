@@ -4,7 +4,8 @@ from functools import lru_cache
 from io import BytesIO
 from math import sin, tau
 import random
-import wave
+import struct
+import sys
 import pygame as pg
 
 # duration, start Hz, end Hz, noise mix, gain
@@ -37,11 +38,12 @@ def synth(name):
         envelope = min(1, i / 48) * (1 - u) ** 2
         sample = (1 - mix) * sin(phase) + mix * noise
         samples.append(round(32767 * gain * envelope * sample))
-    buffer = BytesIO()
-    with wave.open(buffer, "wb") as wav:
-        wav.setparams((1, 2, rate, 0, "NONE", ""))
-        wav.writeframes(samples.tobytes())
-    return buffer.getvalue()
+    # Encode mono PCM directly: the web runtime lacks the stdlib wave module.
+    if sys.byteorder != "little":
+        samples.byteswap()
+    data = samples.tobytes()
+    return struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", len(data)+36, b"WAVE",
+                       b"fmt ", 16, 1, 1, rate, rate*2, 2, 16, b"data", len(data)) + data
 
 
 class SoundBank:
