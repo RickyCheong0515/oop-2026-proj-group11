@@ -44,6 +44,7 @@ class Player(Entity):
         super().__init__((WIDTH / 2, HEIGHT - 75), (48, 54), 100)
         self.speed = 330
         self.weapon: Weapon = Standard()
+        self.weapon_time = 0
         self.cooldown = 0
         self.invulnerable = 0
         pg.draw.polygon(self.image, (38, 112, 156), [(24, 2), (46, 45), (24, 37), (2, 45)])
@@ -62,6 +63,11 @@ class Player(Entity):
         self.position.y = max(PLAY_TOP + 28, min(HEIGHT - 28, self.position.y))
         self.sync_rect()
         self.cooldown = max(0, self.cooldown - dt)
+        if self.weapon_time:
+            self.weapon_time = max(0, self.weapon_time - dt)
+            if self.weapon_time < 1e-9:
+                self.weapon_time = 0
+                self.weapon = Standard()
         self.invulnerable = max(0, self.invulnerable - dt)
 
     def take_damage(self, amount):
@@ -70,6 +76,10 @@ class Player(Entity):
             self.invulnerable = 0.8
             return True
         return False
+
+    def equip(self, weapon: Weapon):
+        self.weapon = weapon
+        self.weapon_time = 12.0
 
     def shoot(self):
         if self.cooldown > 0:
