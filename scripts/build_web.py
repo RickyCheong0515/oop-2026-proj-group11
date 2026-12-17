@@ -5,6 +5,7 @@ Usage:
     python scripts/build_web.py --publish-docs  # also update /docs for branch Pages
 """
 import argparse
+import tempfile
 from pathlib import Path
 import shutil
 import re
@@ -81,11 +82,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish-docs", action="store_true")
     args = parser.parse_args()
-    subprocess.run([
-        sys.executable, "-m", "pygbag", "--build",
-        "--width", str(WIDTH), "--height", str(HEIGHT),
-        "--title", "Star Defender", APP.name
-    ], cwd=ROOT, check=True)
+    # Build from source only. Local scores and old outputs must never ship.
+    with tempfile.TemporaryDirectory() as temp:
+        stage = Path(temp) / APP.name
+        stage.mkdir()
+        for module in APP.glob("*.py"):
+            shutil.copy2(module, stage)
+        subprocess.run([
+            sys.executable, "-m", "pygbag", "--build",
+            "--width", str(WIDTH), "--height", str(HEIGHT),
+            "--title", "Star Defender", APP.name
+        ], cwd=temp, check=True)
+        result = stage / "build" / "web"
+        validate_files(result)
+        BUILD.mkdir(parents=True, exist_ok=True)
+        for name in REQUIRED:
+            shutil.copy2(result / name, BUILD / name)
     validate_files(BUILD)
     html = BUILD / "index.html"
     html.write_text(responsive_html(html.read_text(encoding="utf-8")), encoding="utf-8")

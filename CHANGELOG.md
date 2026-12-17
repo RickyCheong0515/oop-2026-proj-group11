@@ -2,6 +2,17 @@
 
 依四份 ZIP 的實際內容重建，提交時間代表整理時間。v1.0 沿用 main 的 55d5d62。兩份 Pages 封裝比對時先移除外層 StarDefender_GitHub/。未標版號的 Pages 版由 game.py 視窗標題 AOOP 1.2 確認。
 
+## v1.4　固定時間步長與架構重構
+
+遊戲每秒模擬 120 次。以 10 FPS 顯示時，每幀處理 12 次模擬。以 240 FPS 顯示時，平均每兩幀處理一次模擬。若單幀超過 200 毫秒，最多補算 24 次，超出的完整步數會捨棄，避免長時間卡頓後突然快轉。
+
+- 遊戲迴圈在 game.py。frame 處理事件，advance 分配步數，update 每次推進 1/120 秒。暫停、恢復及重玩會清除舊時間。兩次更新之間短按空白鍵會保留一次射擊請求，仍受武器冷卻限制。
+- timing.py 的 FixedStep 以整數累加毫秒，保留不足一步的餘數。states.py 統一 P 與 Esc 的暫停切換。
+- renderer.py 負責畫面、字型與介面。effects.py 管理星空和粒子。scores.py 管理最高分與每局分數。managers.py 的 EnemyFactory 選擇敵人類型及位置，EnemyManager 控制出現時間與波次。
+- scripts/build_web.py 從暫存目錄封裝遊戲根目錄的 Python 模組，排除測試與本機紀錄。將來若新增素材或子套件，須同步更新封裝清單。
+- tests/test_timing.py 和 tests/test_frames.py 涵蓋 10、15、30、60、120、144、240 FPS 的模擬、瞬間停頓、切換視窗、重玩、短按射擊與碰撞計分。
+
+
 ## v1.0　桌面射擊遊戲
 
 Python 與 Pygame 實作移動、射擊、敵人波次、碰撞、計分、暫停與重玩。玩家最高分保存在本機。原版有 8 項測試。
