@@ -11,6 +11,12 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+## v1.9　碰撞加速與效能分析
+
+遊戲會按場景規模選擇 Pygame 批量矩形判定或 64 像素空間雜湊網格。安裝選用的 C++17／pybind11 擴充後，大型場景可使用原生後端。未安裝擴充及 GitHub Pages 瀏覽器版仍能正常執行。一般桌面安裝流程不變。
+
+[效能分析、安裝及重現步驟](StarDefender/benchmarks/PERFORMANCE.md) · [量測 CSV](StarDefender/benchmarks/results.csv) · [C++ 核心](StarDefender/native/collision.cpp)
+
 ## v1.8　觸控操作、全螢幕與最高分保存
 
 - 網頁版按 Start 開始。左側搖桿支援八方向移動，右側按住 FIRE 連射，Auto 切換自動射擊。Pause 暫停，Resume 繼續，暫停時可按 Retry 重玩。SFX 切換聲音，Shake 切換震動。切換分頁會暫停遊戲。
