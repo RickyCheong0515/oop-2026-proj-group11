@@ -24,6 +24,11 @@ class Game:
         # This game does not accept typed text. Avoid invoking the OS IME.
         pg.key.stop_text_input()
         self.keyboard = Keyboard()
+        self.touch = None
+        if self.web:
+            import platform
+            from webinput import WebInput
+            self.touch = WebInput(platform.window)
         self.pending_fire = False
         self.clock = pg.time.Clock()
         self.stepper = FixedStep()
@@ -155,6 +160,17 @@ class Game:
             self.update(self.stepper.DT)
 
     def frame(self, elapsed_ms, events):
+        if self.touch:
+            actions, fire, blur = self.touch.poll(self.state)
+            self.keyboard.pointer = self.touch.held
+            if fire and self.state == State.PLAYING:
+                self.pending_fire = True
+            for action in actions:
+                self.action(action)
+                if action in (pg.K_RETURN, pg.K_p, pg.K_r):
+                    self.stepper.reset()
+                    self.pending_fire = False
+                    elapsed_ms = 0
         for event in events:
             previous = self.state
             player = self.player
