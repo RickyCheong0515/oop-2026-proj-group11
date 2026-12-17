@@ -40,6 +40,12 @@ html body #canvas {
   width:min(100vw, calc(var(--room)*1.5))!important;
   height:min(var(--room), 66.666667vw)!important
 }
+#sd-stats {display:none}
+@media (max-aspect-ratio: 2/3) and (min-height: 530px) {
+  html.sd-touch #sd-stats {display:flex;justify-content:space-evenly;
+    position:absolute;left:4%;width:92%;top:16%;font-size:clamp(13px,4vw,20px);
+    color:#77e8ff; font-variant-numeric:tabular-nums}
+}
 @media (orientation:portrait) {
   html.sd-touch body #canvas {
     --room:calc(100dvh - 58px - clamp(92px,29vmin,146px) - 32px);
@@ -60,6 +66,7 @@ html body #canvas {
 </style>
 <div id="sd-ui">
   <div id="sd-load" role="status">Loading Star Defender &middot; Tap Start to play</div>
+  <div id="sd-stats"><span id="sd-hull"></span><span id="sd-wave"></span><span id="sd-score"></span></div>
   <div id="sd-tools">
     <button id="sd-play">Start</button>
     <button id="sd-retry" hidden>Retry</button>
@@ -203,6 +210,11 @@ html body #canvas {
   setTimeout(() => {
     if (!state) el("load").textContent = "Still loading. Tap Start or check your connection.";
   }, 18000);
+  window.sdStats = (hp, wave, score) => {
+    el("hull").textContent = "HP " + hp;
+    el("wave").textContent = "WAVE " + wave;
+    el("score").textContent = "SCORE " + score;
+  };
   window.sdRead = next => {
     if (state !== next) {
       el("load").hidden = true;

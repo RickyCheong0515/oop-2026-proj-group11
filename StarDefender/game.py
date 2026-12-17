@@ -170,6 +170,8 @@ class Game:
             self.audio.play("over")
 
     def draw(self):
+        if self.touch:
+            self.touch.stats(self.player.hp, self.enemy_manager.wave, self.score.score)
         self.renderer.draw(self)
 
     def advance(self, elapsed_ms):
