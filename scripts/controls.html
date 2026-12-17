@@ -29,11 +29,39 @@ window.sdBest = value => {
 #sd-ui #sd-fire.active {background:#c24754}
 #sd-ui [hidden] {display:none!important}
 #canvas {touch-action:none}
+#sd-tools {left:0;right:0;justify-content:center;flex-wrap:wrap;pointer-events:none}
+#sd-ui button {padding:0 7px}
+html:not(.sd-touch) #sd-pad,html:not(.sd-touch) #sd-fire {display:none}
+html body #canvas {
+  --room: calc(100dvh - 58px);
+  top:calc(50% + 29px)!important;
+  width:min(100vw, calc(var(--room)*1.5))!important;
+  height:min(var(--room), 66.666667vw)!important
+}
+@media (orientation:portrait) {
+  html.sd-touch body #canvas {
+    --room:calc(100dvh - 58px - clamp(92px,29vmin,146px) - 32px);
+    top:calc(58px + var(--room)/2)!important
+  }
+}
+@media (orientation:landscape) {
+  html.sd-touch body #canvas {
+    --space:calc(100vw - 2 * clamp(92px,29vmin,146px) - 44px);
+    width:min(var(--space),calc(var(--room)*1.5))!important;
+    height:min(var(--room),calc(var(--space)/1.5))!important
+  }
+}
+@media (max-width:440px) {
+  #sd-ui button {font-size:11px;padding:0 4px}
+  #sd-tools {gap:2px}
+}
 </style>
 <div id="sd-ui">
   <div id="sd-tools">
     <button id="sd-play">Start</button>
     <button id="sd-retry" hidden>Retry</button>
+    <button id="sd-sound" aria-label="Toggle sound">SFX</button>
+    <button id="sd-shake" aria-label="Toggle shake">Shake</button>
     <button id="sd-auto" aria-pressed="false">Auto</button>
   </div>
   <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
@@ -43,6 +71,9 @@ window.sdBest = value => {
 (() => {
   const el = id => document.getElementById("sd-" + id);
   let move = 0, commands = 0, stick = null, trigger = null, auto = false, state = "";
+  const touchMode = () => document.documentElement.classList.add("sd-touch");
+  if (navigator.maxTouchPoints || matchMedia("(pointer: coarse)").matches) touchMode();
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") touchMode(); });
   const pad = el("pad"), fire = el("fire");
   function steer(e) {
     if (e.pointerId !== stick) return;
@@ -82,6 +113,8 @@ window.sdBest = value => {
       node.addEventListener(type, e => release(e.pointerId));
     node.oncontextmenu = e => e.preventDefault();
   }
+  el("sound").onclick = () => commands |= 128;
+  el("shake").onclick = () => commands |= 256;
   el("play").onclick = () => commands |= 32;
   el("retry").onclick = () => commands |= 64;
   el("auto").onclick = () => {

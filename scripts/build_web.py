@@ -60,6 +60,8 @@ def responsive_html(html):
         }}
     </style>
     """
+    html = re.sub(r'<meta name="viewport"[^>]*>', '', html)
+    css += '<meta name="viewport" content="width=device-width, initial-scale=1">'
     controls = Path(__file__).with_name("controls.html").read_text(encoding="utf-8")
     html = html.replace("</body>", controls + "</body>", 1)
     return html.replace("</head>", css + "\n</head>", 1)
