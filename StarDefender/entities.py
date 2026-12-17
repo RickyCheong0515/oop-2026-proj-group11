@@ -2,6 +2,7 @@
 from abc import ABC, abstractmethod
 import math
 from weapons import Standard, Weapon
+from settings import basic_speed, scout_speed
 import pygame as pg
 from settings import WIDTH, HEIGHT, PLAY_TOP, CYAN, WHITE, ORANGE, RED
 
@@ -142,7 +143,7 @@ class Enemy(Entity, ABC):
 class BasicEnemy(Enemy):
     """Slow armoured ship moving straight down."""
     def __init__(self, position, wave=1):
-        super().__init__(position, (46, 38), 2, min(100 + 9 * wave, 220), 100)
+        super().__init__(position, (46, 38), 2, basic_speed(wave), 100)
         pg.draw.polygon(self.image, (143, 45, 83), [(2, 3), (44, 3), (37, 22), (23, 36), (9, 22)])
         pg.draw.polygon(self.image, RED, [(2, 3), (44, 3), (37, 22), (23, 36), (9, 22)], 2)
         pg.draw.circle(self.image, ORANGE, (23, 17), 6)
@@ -156,7 +157,7 @@ class BasicEnemy(Enemy):
 class FastEnemy(Enemy):
     """Light scout with a sinusoidal flight path."""
     def __init__(self, position, wave=1):
-        super().__init__(position, (34, 42), 1, min(155 + 12 * wave, 310), 150)
+        super().__init__(position, (34, 42), 1, scout_speed(wave), 150)
         pg.draw.polygon(self.image, (105, 65, 148), [(17, 40), (2, 7), (17, 15), (32, 7)])
         pg.draw.polygon(self.image, ORANGE, [(17, 40), (2, 7), (17, 15), (32, 7)], 2)
         pg.draw.circle(self.image, WHITE, (17, 22), 4)
@@ -164,4 +165,4 @@ class FastEnemy(Enemy):
     def update(self, dt, *args):
         self.flash = max(0, self.flash - dt)
         self.age += dt
-        self.move(math.sin(self.age * 5) * 155 * dt, self.speed * dt)
+        self.move(math.sin(self.age * 4) * 124 * dt, self.speed * dt)
