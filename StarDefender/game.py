@@ -2,7 +2,7 @@
 from states import State
 import asyncio
 import sys
-import random
+from effects import Effects
 import pygame as pg
 from controls import Keyboard
 from entities import Player
@@ -25,9 +25,7 @@ class Game:
         self.score = ScoreManager(score_path)
         self.state = State.MENU
         self.running = True
-        self.rng = random.Random(41)
-        self.stars = [[self.rng.randrange(WIDTH), self.rng.randrange(HEIGHT), self.rng.uniform(25, 120)] for _ in range(110)]
-        self.particles = []
+        self.effects = Effects()
         self.player = Player()
         self.bullets = pg.sprite.Group()
         self.enemy_manager = EnemyManager()
@@ -38,7 +36,7 @@ class Game:
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
         self.score.score = 0
-        self.particles.clear()
+        self.effects.particles.clear()
         self.state = State.PLAYING
 
     def handle_event(self, event):
@@ -63,8 +61,7 @@ class Game:
 
     def update(self, dt, keys=None):
         if self.state != State.PAUSED:
-            for star in self.stars:
-                star[1] = (star[1] + star[2] * dt) % HEIGHT
+            self.effects.scroll(dt)
         if self.state != State.PLAYING:
             return
         if keys is None:
@@ -77,14 +74,7 @@ class Game:
         self.bullets.update(dt)
         self.enemy_manager.update(dt)
         hits = self.collisions.resolve(self.player, self.bullets, self.enemy_manager.enemies, self.score)
-        for x, y in hits:
-            for _ in range(12):
-                velocity = pg.Vector2(self.rng.uniform(-140, 140), self.rng.uniform(-140, 140))
-                self.particles.append([pg.Vector2(x, y), velocity, 0.45])
-        for particle in self.particles:
-            particle[0] += particle[1] * dt
-            particle[2] -= dt
-        self.particles = [p for p in self.particles if p[2] > 0]
+        self.effects.update(hits, dt)
         if not self.player.alive_health:
             self.score.save()
             self.state = State.GAME_OVER

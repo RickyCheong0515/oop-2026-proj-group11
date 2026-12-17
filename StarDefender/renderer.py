@@ -14,7 +14,7 @@ class Renderer:
 
     def background(self, game):
         self.screen.fill(BG)
-        for star in game.stars:
+        for star in game.effects.stars:
             x, y, speed = star
             tone = int(65 + speed)
             pg.draw.circle(self.screen, (tone // 2, tone * 3 // 4, tone), (int(x), int(y)), 1 if speed < 85 else 2)
@@ -63,7 +63,7 @@ class Renderer:
             for enemy in game.enemy_manager.enemies:
                 enemy.draw(self.screen)
             game.player.draw(self.screen)
-            for pos, _, life in game.particles:
+            for pos, _, life in game.effects.particles:
                 pg.draw.circle(self.screen, ORANGE, (int(pos.x), int(pos.y)), max(1, int(life * 9)))
             self.hud(game)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
