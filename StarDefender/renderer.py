@@ -24,6 +24,7 @@ class Renderer:
             pg.draw.line(self.screen, (12, 23, 42), (0, y), (WIDTH, y))
 
     def hud(self, game):
+        audio = "OFF" if game.audio.muted else ("ON" if game.audio.sounds else "N/A")
         pg.draw.rect(self.screen, (12, 24, 44), (0, 0, WIDTH, PLAY_TOP))
         pg.draw.line(self.screen, (35, 76, 105), (0, PLAY_TOP - 1), (WIDTH, PLAY_TOP - 1))
         self.text('HULL', 22, (24, 12), MUTED)
@@ -34,6 +35,7 @@ class Renderer:
         for label, value, x in [('SCORE', game.score.score, 265), ('WAVE', game.enemy_manager.wave, 475), ('BEST', game.score.highscore, 660)]:
             self.text(label, 22, (x, 13), MUTED)
             self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
+        self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
         self.text('P: Pause / R: Restart', 22, (770, 65), MUTED)
 
     def overlay(self, title, subtitle, hint, extra=''):

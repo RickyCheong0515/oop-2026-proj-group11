@@ -48,6 +48,7 @@ class Game:
         self.score.reset_round()
         self.effects.particles.clear()
         self.state = State.PLAYING
+        self.audio.play("wave")
 
     def handle_event(self, event):
         if event.type == pg.QUIT:
@@ -56,6 +57,13 @@ class Game:
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
+        if key == pg.K_m:
+            self.audio.muted = not self.audio.muted
+            if self.audio.muted:
+                self.audio.stop()
+            else:
+                self.audio.load()
+                self.audio.play("wave")
         if key == pg.K_SPACE and self.state == State.PLAYING:
             self.pending_fire = True
         if key in (pg.K_ESCAPE, pg.K_p):
@@ -70,6 +78,9 @@ class Game:
         elif key == pg.K_r and self.state != State.MENU:
             self.score.save()
             self.start()
+
+        if self.state == State.PAUSED:
+            self.audio.stop()
 
     def update(self, dt, keys=None):
         if self.state != State.PAUSED:
@@ -86,7 +97,10 @@ class Game:
                 self.bullets.add(bullet)
                 self.audio.play("shot")
         self.bullets.update(dt)
+        wave = self.enemy_manager.wave
         self.enemy_manager.update(dt)
+        if self.enemy_manager.wave != wave:
+            self.audio.play("wave")
         hits = self.collisions.resolve(self.player, self.bullets, self.enemy_manager.enemies, self.score)
         self.effects.update(hits, dt)
         for cue in dict.fromkeys("kill" if h.kind == "crash" else h.kind for h in hits):
@@ -94,6 +108,7 @@ class Game:
         if not self.player.alive_health:
             self.score.save()
             self.state = State.GAME_OVER
+            self.audio.play("over")
 
     def draw(self):
         self.renderer.draw(self)
