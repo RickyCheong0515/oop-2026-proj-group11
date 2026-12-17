@@ -1,5 +1,5 @@
 """Game loop, game state, HUD and original procedural graphics."""
-from enum import Enum, auto
+from states import State
 import asyncio
 import sys
 import random
@@ -8,13 +8,6 @@ from controls import Keyboard
 from entities import Player
 from managers import CollisionManager, EnemyManager, ScoreManager
 from settings import WIDTH, HEIGHT, FPS, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
-
-
-class State(Enum):
-    MENU = auto()
-    PLAYING = auto()
-    PAUSED = auto()
-    GAME_OVER = auto()
 
 
 class Game:
@@ -54,22 +47,15 @@ class Game:
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
-        if key == pg.K_ESCAPE:
-            if self.state == State.PLAYING:
-                self.state = State.PAUSED
-            elif self.state == State.PAUSED:
-                self.state = State.PLAYING
-            elif self.state == State.GAME_OVER:
+        if key in (pg.K_ESCAPE, pg.K_p):
+            if key == pg.K_ESCAPE and self.state == State.GAME_OVER:
                 self.state = State.MENU
-            elif not self.web:
+            elif key == pg.K_ESCAPE and self.state == State.MENU and not self.web:
                 self.running = False
+            else:
+                self.state = self.state.toggle_pause()
         elif key == pg.K_RETURN and self.state in (State.MENU, State.GAME_OVER):
             self.start()
-        elif key == pg.K_p:
-            if self.state == State.PLAYING:
-                self.state = State.PAUSED
-            elif self.state == State.PAUSED:
-                self.state = State.PLAYING
         elif key == pg.K_r and self.state != State.MENU:
             self.score.save()
             self.start()
