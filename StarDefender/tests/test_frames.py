@@ -69,3 +69,15 @@ class FrameTests(unittest.TestCase):
         game.frame(3, [pg.event.Event(pg.KEYDOWN, key=pg.K_p)])
         game.advance(20)
         self.assertFalse(game.bullets)
+
+    def test_stalled_frame_cannot_skip_enemy_or_score_twice(self):
+        from bullet import Bullet
+        from entities import FastEnemy
+        game = self.game
+        enemy = FastEnemy((480, 200), wave=20)
+        game.enemy_manager.enemies.add(enemy)
+        game.bullets.add(Bullet((480, 290)), Bullet((480, 290)))
+        game.advance(200)
+        self.assertFalse(enemy.alive())
+        self.assertEqual(game.score.score, enemy.points)
+        self.assertEqual(len(game.bullets), 1)
