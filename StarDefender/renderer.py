@@ -83,6 +83,7 @@ class Renderer:
         if game.state == State.MENU:
             self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
+            game.drops.items.draw(self.screen)
             for bullet in game.bullets:
                 if bullet.rect.height > 50:
                     continue

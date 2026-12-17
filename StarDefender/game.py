@@ -4,6 +4,7 @@ from timing import FixedStep
 import asyncio
 import sys
 from effects import Effects
+from pickups import Drops
 from soundfx import SoundBank
 import pygame as pg
 from controls import Keyboard
@@ -34,6 +35,7 @@ class Game:
         self.audio = SoundBank()
         self.shake = True
         self.player = Player()
+        self.drops = Drops()
         self.bullets = pg.sprite.Group()
         self.enemy_manager = EnemyManager()
         self.collisions = CollisionManager()
@@ -44,6 +46,7 @@ class Game:
         self.stepper.reset()
         self.pending_fire = False
         self.player = Player()
+        self.drops = Drops()
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
         self.score.reset_round()
@@ -95,6 +98,7 @@ class Game:
         if keys is None:
             keys = self.keyboard
         self.player.update(dt, keys)
+        self.drops.collect(self.player, dt)
         if self.pending_fire or keys[pg.K_SPACE]:
             self.pending_fire = False
             volley = self.player.shoot()
@@ -108,6 +112,7 @@ class Game:
         if self.enemy_manager.wave != wave:
             self.audio.play("wave")
         hits = self.collisions.resolve(self.player, self.bullets, self.enemy_manager.enemies, self.score)
+        self.drops.spawn(hits)
         self.effects.update(hits, dt)
         for cue in dict.fromkeys("kill" if h.kind == "crash" else h.kind for h in hits):
             self.audio.play(cue)
