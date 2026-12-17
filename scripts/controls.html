@@ -27,6 +27,8 @@ window.sdBest = value => {
 #sd-ui #sd-fire {right:max(14px,env(safe-area-inset-right));background:#762d45d9;
   border:2px solid #ff8793;color:white;font-size:17px;letter-spacing:2px}
 #sd-ui #sd-fire.active {background:#c24754}
+#sd-load {position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  width:90%;text-align:center;color:#8cefff;font-size:15px}
 #sd-ui [hidden] {display:none!important}
 #canvas {touch-action:none}
 #sd-tools {left:0;right:0;justify-content:center;flex-wrap:wrap;pointer-events:none}
@@ -57,6 +59,7 @@ html body #canvas {
 }
 </style>
 <div id="sd-ui">
+  <div id="sd-load" role="status">Loading Star Defender &middot; Tap Start to play</div>
   <div id="sd-tools">
     <button id="sd-play">Start</button>
     <button id="sd-retry" hidden>Retry</button>
@@ -153,7 +156,10 @@ html body #canvas {
   }
   el("sound").onclick = () => commands |= 128;
   el("shake").onclick = () => commands |= 256;
-  el("play").onclick = () => commands |= 32;
+  el("play").onclick = () => {
+    commands |= 32;
+    if (!state) el("load").textContent = "Starting game...";
+  };
   el("retry").onclick = () => commands |= 64;
   el("auto").onclick = () => {
     auto = !auto;
@@ -194,8 +200,12 @@ html body #canvas {
   document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
   window.addEventListener("pagehide", reset);
   window.addEventListener("resize", () => { release(stick); release(trigger); });
+  setTimeout(() => {
+    if (!state) el("load").textContent = "Still loading. Tap Start or check your connection.";
+  }, 18000);
   window.sdRead = next => {
     if (state !== next) {
+      el("load").hidden = true;
       state = next;
       el("play").textContent = ({MENU:"Start", PLAYING:"Pause", PAUSED:"Resume", GAME_OVER:"Replay"})[state];
       el("retry").hidden = state !== "PAUSED";
