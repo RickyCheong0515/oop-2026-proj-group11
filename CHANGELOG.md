@@ -1,0 +1,52 @@
+# Star Defender 版本演進
+
+依四份 ZIP 的實際內容重建，提交時間代表整理時間。v1.0 沿用 main 的 55d5d62。兩份 Pages 封裝比對時先移除外層 StarDefender_GitHub/。未標版號的 Pages 版由 game.py 視窗標題 AOOP 1.2 確認。
+
+## v1.0　桌面射擊遊戲
+
+Python 與 Pygame 實作移動、射擊、敵人波次、碰撞、計分、暫停與重玩。玩家最高分保存在本機。原版有 8 項測試。
+
+## v1.1　修復字母鍵無反應
+
+實測回報 Enter 和空白鍵可用，WASD、R、P 沒反應。新增 controls.py，優先辨識 SDL 實體鍵掃描碼，再以鍵值與字元補足。game.py 改用按下與放開事件追蹤移動和射擊，避免長按重複觸發暫停，失焦時清空按鍵。tests/test_game.py 新增三項測試，涵蓋實體鍵、暫停與重玩、方向鍵與失焦。桌面 README 補充操作與排錯。
+
+## v1.2　讓玩家從網頁開啟遊戲
+
+main.py 以 asyncio 啟動，game.py 每幀交還控制權，瀏覽器才能處理畫面與輸入。managers.py 在瀏覽器只保留當次最高分，重新整理即重設。桌面版仍寫入 JSON。根目錄新增建置依賴、忽略規則、部署說明與 Pages 工作流程。docs 提供入口、圖示、遊戲封裝及停用 Jekyll 的標記。
+
+## v1.3　縮放時維持相同難度
+
+scripts/build_web.py 將畫布置中並維持 3:2。縮放率取視窗寬除以 960 和高除以 640 的較小值。視窗為 1920×1280 時，畫面位移與移動距離都變兩倍，穿越畫面的時間不變。碰撞座標仍為 960×640。game.py 只更新版號。scripts/test_responsive.py 驗證原尺寸、兩倍速度、寬螢幕、直式視窗與 CSS。工作流程加入測試和自適應建置，並更新網頁封裝及說明。
+
+## 整理時另外做的調整
+
+停止追蹤本機最高分與 Python 快取。PR 會執行測試和建置，部署限 main。根目錄 README 依現有專案調整。下表比較原始 ZIP，包含二進位檔。
+
+| 檔案 | v1.0 | v1.1 | v1.2 | v1.3 |
+|---|---|---|---|---|
+| `.github/workflows/pages.yml` | — | — | 新增 | 修改 |
+| `.gitignore` | — | — | 新增 | 相同 |
+| `README.md` | — | — | 新增 | 修改 |
+| `StarDefender/.gitignore` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/README.md` | 新增 | 修改 | 相同 | 相同 |
+| `StarDefender/bullet.py` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/controls.py` | — | 新增 | 相同 | 相同 |
+| `StarDefender/docs/OOP_DESIGN.md` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/docs/gameplay.png` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/docs/menu.png` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/entities.py` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/game.py` | 新增 | 修改 | 修改 | 修改 |
+| `StarDefender/main.py` | 新增 | 相同 | 修改 | 相同 |
+| `StarDefender/managers.py` | 新增 | 相同 | 修改 | 相同 |
+| `StarDefender/requirements.txt` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/settings.py` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/start_windows.bat` | 新增 | 相同 | 相同 | 相同 |
+| `StarDefender/tests/test_game.py` | 新增 | 修改 | 相同 | 相同 |
+| `docs/.nojekyll` | — | — | 新增 | 相同 |
+| `docs/favicon.png` | — | — | 新增 | 相同 |
+| `docs/index.html` | — | — | 新增 | 修改 |
+| `docs/stardefender.apk` | — | — | 新增 | 修改 |
+| `docs/stardefender.tar.gz` | — | — | — | 新增 |
+| `requirements-web.txt` | — | — | 新增 | 相同 |
+| `scripts/build_web.py` | — | — | — | 新增 |
+| `scripts/test_responsive.py` | — | — | — | 新增 |

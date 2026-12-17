@@ -32,7 +32,7 @@ macOS/Linux 若命令為 `python3`，請相應改用 `python3`。
 | 移動 | WASD 或方向鍵 |
 | 射擊 | 按住 Space |
 | 暫停／繼續 | P 或 Esc |
-| 暫停或結束時重新開始 | R |
+| 遊戲中、暫停或結束時重新開始 | R |
 | 結束畫面返回主選單 | Esc |
 | 主選單離開 | Esc 或關閉視窗 |
 
@@ -44,19 +44,24 @@ macOS/Linux 若命令為 `python3`，請相應改用 `python3`。
 - 生命值歸零時顯示遊戲結束畫面。最高分在結束、重新開始或離開遊戲時保存。
 - 本遊戲沒有固定通關關數，目標是挑戰最高分及存活波數。
 
+### v1.1 鍵盤相容修正
+
+改用 KEYDOWN/KEYUP 記錄按鍵，優先使用 SDL 實體 scancode，並關閉文字輸入模式；R 可在遊戲中立即重新開始。切換視窗時會自動暫停及清除按鍵狀態。若系統輸入法仍攔截鍵盤事件，請切換至英文輸入模式，點擊遊戲視窗後再操作。
+
 ## 3. 檔案分工
 
 | 檔案 | 職責 |
 |---|---|
 | main.py | 程式入口 |
 | settings.py | 全域尺寸、幀率、色彩設定 |
+| controls.py | Keyboard；實體按鍵辨識、按下／放開狀態、輸入法相容處理 |
 | game.py | Game、State；主迴圈、事件處理、畫面、狀態切換 |
 | entities.py | Entity、Player、Enemy、BasicEnemy、FastEnemy |
 | bullet.py | Bullet；子彈移動、超出畫面時消除 |
 | managers.py | EnemyManager、CollisionManager、ScoreManager |
 | requirements.txt | 依賴套件版本 |
 | start_windows.bat | Windows 快速啟動 |
-| tests/test_game.py | 八項自動化測試 |
+| tests/test_game.py | 十一項自動化測試 |
 | docs/OOP_DESIGN.md | 類別關係與報告講解重點 |
 | docs/menu.png、gameplay.png | 實際程式渲染的畫面示意 |
 | data/highscore.json | 自動產生的本機最高分檔案，不需手動建立 |

@@ -1,5 +1,11 @@
-"""Entry point. Run: python main.py"""
+"""Entry point for desktop Pygame and Pygbag browser builds."""
+import asyncio
 from game import Game
 
+
+async def main():
+    await Game().run()
+
+
 if __name__ == '__main__':
-    Game().run()
+    asyncio.run(main())

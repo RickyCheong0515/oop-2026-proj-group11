@@ -1,0 +1,51 @@
+name: Build and deploy Star Defender
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r StarDefender/requirements.txt -r requirements-web.txt
+      - name: Run game tests
+        working-directory: StarDefender
+        run: python -m unittest discover -s tests -v
+      - name: Test responsive display
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
+      - name: Build responsive browser version
+        run: python scripts/build_web.py
+      - name: Check generated page
+        run: test -s StarDefender/build/web/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: StarDefender/build/web
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

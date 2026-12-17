@@ -1,7 +1,10 @@
 """Game loop, game state, HUD and original procedural graphics."""
 from enum import Enum, auto
+import asyncio
+import sys
 import random
 import pygame as pg
+from controls import Keyboard
 from entities import Player
 from managers import CollisionManager, EnemyManager, ScoreManager
 from settings import WIDTH, HEIGHT, FPS, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
@@ -18,7 +21,11 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.3')
+        self.web = sys.platform == 'emscripten'
+        # This game does not accept typed text. Avoid invoking the OS IME.
+        pg.key.stop_text_input()
+        self.keyboard = Keyboard()
         self.clock = pg.time.Clock()
         self.fonts = {size: pg.font.Font(None, size) for size in (22, 24, 28, 34, 44, 72)}
         self.score = ScoreManager(score_path)
@@ -43,26 +50,29 @@ class Game:
     def handle_event(self, event):
         if event.type == pg.QUIT:
             self.running = False
-        elif event.type == pg.KEYDOWN:
-            if event.key == pg.K_ESCAPE:
-                if self.state == State.PLAYING:
-                    self.state = State.PAUSED
-                elif self.state == State.PAUSED:
-                    self.state = State.PLAYING
-                elif self.state == State.GAME_OVER:
-                    self.state = State.MENU
-                else:
-                    self.running = False
-            elif event.key == pg.K_RETURN and self.state in (State.MENU, State.GAME_OVER):
-                self.start()
-            elif event.key == pg.K_p:
-                if self.state == State.PLAYING:
-                    self.state = State.PAUSED
-                elif self.state == State.PAUSED:
-                    self.state = State.PLAYING
-            elif event.key == pg.K_r and self.state in (State.PAUSED, State.GAME_OVER):
-                self.score.save()
-                self.start()
+            return
+        key = self.keyboard.handle(event)
+        if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
+            self.state = State.PAUSED
+        if key == pg.K_ESCAPE:
+            if self.state == State.PLAYING:
+                self.state = State.PAUSED
+            elif self.state == State.PAUSED:
+                self.state = State.PLAYING
+            elif self.state == State.GAME_OVER:
+                self.state = State.MENU
+            elif not self.web:
+                self.running = False
+        elif key == pg.K_RETURN and self.state in (State.MENU, State.GAME_OVER):
+            self.start()
+        elif key == pg.K_p:
+            if self.state == State.PLAYING:
+                self.state = State.PAUSED
+            elif self.state == State.PAUSED:
+                self.state = State.PLAYING
+        elif key == pg.K_r and self.state != State.MENU:
+            self.score.save()
+            self.start()
 
     def update(self, dt, keys=None):
         if self.state != State.PAUSED:
@@ -71,7 +81,7 @@ class Game:
         if self.state != State.PLAYING:
             return
         if keys is None:
-            keys = pg.key.get_pressed()
+            keys = self.keyboard
         self.player.update(dt, keys)
         if keys[pg.K_SPACE]:
             bullet = self.player.shoot()
@@ -118,7 +128,7 @@ class Game:
         for label, value, x in [('SCORE', self.score.score, 265), ('WAVE', self.enemy_manager.wave, 475), ('BEST', self.score.highscore, 660)]:
             self.text(label, 22, (x, 13), MUTED)
             self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
-        self.text('P: Pause', 22, (840, 48), MUTED)
+        self.text('P: Pause / R: Restart', 22, (770, 65), MUTED)
 
     def overlay(self, title, subtitle, hint, extra=''):
         shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -158,15 +168,16 @@ class Game:
                 self.overlay('GAME OVER', f'Score: {self.score.score}   |   Wave: {self.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {self.score.highscore}' + (' (save failed)' if self.score.save_error else ''))
         pg.display.flip()
 
-    def run(self):
+    async def run(self):
         try:
             while self.running:
-                dt = min(self.clock.tick(FPS) / 1000, 0.05)
+                dt = min(self.clock.tick(0 if self.web else FPS) / 1000, 0.05)
                 for event in pg.event.get():
                     self.handle_event(event)
                 if self.running:
                     self.update(dt)
                     self.draw()
+                await asyncio.sleep(0)  # Yield control to the browser each frame.
         finally:
             self.score.save()
             pg.quit()
