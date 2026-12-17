@@ -26,3 +26,15 @@ class BalanceTests(unittest.TestCase):
         enemies = pg.sprite.Group(FastEnemy((200, 800)), BasicEnemy(player.position))
         CollisionManager().resolve(player, pg.sprite.Group(), enemies, ScoreManager())
         self.assertEqual(player.hp, 80)
+
+    def test_visible_crossing_time_at_speed_cap(self):
+        for kind, minimum in ((BasicEnemy, 3.7), (FastEnemy, 3.0)):
+            ship = kind((480, -30), 99)
+            visible = 0
+            for _ in range(1200):
+                if ship.rect.top >= HEIGHT:
+                    break
+                visible += ship.rect.bottom > PLAY_TOP
+                ship.update(1 / 120)
+            self.assertGreaterEqual(ship.rect.top, HEIGHT)
+            self.assertGreaterEqual(visible / 120, minimum)
