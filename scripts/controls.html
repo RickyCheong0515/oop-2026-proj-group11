@@ -70,6 +70,42 @@ html body #canvas {
 </div>
 <script>
 (() => {
+  let context;
+  const clips = new Map(), active = new Set();
+  function unlock() {
+    try {
+      context ||= new AudioContext();
+      if (context.state === "suspended") context.resume().catch(() => {});
+    } catch {} // Gameplay also works without audio hardware.
+  }
+  addEventListener("pointerdown", unlock, true);
+  addEventListener("keydown", unlock, true);
+  window.sdCue = (name, duration, start, end, mix, gain) => {
+    if (!context || context.state !== "running" || active.size >= 12) return;
+    if (!clips.has(name)) {
+      const rate = context.sampleRate;
+      const clip = context.createBuffer(1, Math.round(rate*duration), rate);
+      const data = clip.getChannelData(0);
+      let phase = 0, noise = 0;
+      for (let i=0; i<data.length; i++) {
+        const u = i/data.length;
+        phase += 2*Math.PI*(start+(end-start)*u)/rate;
+        noise = .65*noise + .35*(2*Math.random()-1);
+        data[i] = gain*Math.min(1,i/(rate*.002))*(1-u)**2*((1-mix)*Math.sin(phase)+mix*noise);
+      }
+      clips.set(name, clip);
+    }
+    const source = context.createBufferSource();
+    source.buffer = clips.get(name);
+    source.connect(context.destination);
+    source.onended = () => active.delete(source);
+    active.add(source);
+    source.start();
+  };
+  window.sdSilence = () => {
+    for (const source of active) source.stop();
+    active.clear();
+  };
   const el = id => document.getElementById("sd-" + id);
   let move = 0, commands = 0, stick = null, trigger = null, auto = false, state = "";
   el("tools").addEventListener("click", e => e.target.blur());

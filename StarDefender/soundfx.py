@@ -50,6 +50,11 @@ class SoundBank:
     def __init__(self):
         self.sounds = {}
         self.muted = False
+        self.window = None
+        if sys.platform == "emscripten":
+            import platform
+            self.window = platform.window
+            self.sounds = CUES
 
     def load(self):
         if self.sounds or not pg.mixer:
@@ -62,10 +67,16 @@ class SoundBank:
             self.sounds.clear()
 
     def play(self, name):
-        if not self.muted and name in self.sounds and pg.mixer.get_init():
+        if self.muted or name not in self.sounds:
+            return
+        if self.window is not None:
+            self.window.sdCue(name, *CUES[name])
+        elif pg.mixer.get_init():
             self.sounds[name].play()
 
     def stop(self):
-        if self.sounds and pg.mixer.get_init():
+        if self.window is not None:
+            self.window.sdSilence()
+        elif self.sounds and pg.mixer.get_init():
             for sound in self.sounds.values():
                 sound.stop()
