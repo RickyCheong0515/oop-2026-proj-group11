@@ -26,7 +26,9 @@ python main.py
 
 ```powershell
 python -m pip install -r StarDefender/requirements.txt -r requirements-web.txt
-python -m unittest discover -s StarDefender/tests
+Push-Location StarDefender
+python -m unittest discover -s tests
+Pop-Location
 python -m unittest discover -s scripts
 python scripts/build_web.py
 python -m http.server 8000 --directory StarDefender/build/web
