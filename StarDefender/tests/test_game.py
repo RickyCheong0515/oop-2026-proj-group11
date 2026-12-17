@@ -162,7 +162,8 @@ class GameTests(unittest.TestCase):
         enemies = pg.sprite.Group(enemy)
         CollisionManager().resolve(player, bullets, enemies, ScoreManager(self.path))
         self.assertFalse(enemies)
-        self.assertEqual(player.hp, 90)
+        self.assertEqual(player.hp, 100)
+        self.assertEqual(player.invulnerable, 0)
 
 
 if __name__ == '__main__':
