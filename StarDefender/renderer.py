@@ -69,6 +69,15 @@ class Renderer:
         self.text(hint, 28, button.center, WHITE, True)
         self.text('WASD / Arrows   |   SPACE: Fire   |   M: Sound   |   V: Shake', 22, (WIDTH//2, 465), MUTED, True)
 
+    def boss_hud(self, boss):
+        color = boss.accent if boss.phase == 1 else RED
+        pg.draw.rect(self.screen, (11, 18, 39), (208, PLAY_TOP, 544, 43), border_radius=8)
+        self.text(boss.name, 22, (222, PLAY_TOP+5), color)
+        self.text(f"PHASE {boss.phase}", 22, (495, PLAY_TOP+5), WHITE)
+        self.text(f"{boss.hp} / {boss.max_hp}", 22, (650, PLAY_TOP+5), WHITE)
+        pg.draw.rect(self.screen, (53, 54, 80), (222, PLAY_TOP+26, 516, 7))
+        pg.draw.rect(self.screen, color, (222, PLAY_TOP+26, round(516*boss.hp/boss.max_hp), 7))
+
     def damage_feedback(self, game):
         strength = game.effects.damage / .24
         if strength <= 0:
@@ -142,14 +151,16 @@ class Renderer:
                     tint = tuple(int(c * min(1, (.6-age)*5)) for c in WHITE)
                     self.text(f"+{points}", 22, (int(x), int(y-12-age*62)), tint, True)
             if game.notice_time:
-                self.text(game.notice, 24, (WIDTH//2, PLAY_TOP + 22), WHITE, True)
+                self.text(game.notice, 24, (WIDTH//2, PLAY_TOP + (64 if game.enemy_manager.boss else 22)), WHITE, True)
             game.enemy_manager.field.draw(self.screen)
             self.damage_feedback(game)
             self.hud(game)
+            if game.enemy_manager.boss:
+                self.boss_hud(game.enemy_manager.boss)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
                 progress = min(1, game.enemy_manager.intermission / .32)
                 lift = round(32 * (1-progress)**3)
-                self.text("WAVE CLEARED", 44, (WIDTH//2, HEIGHT//2+lift), CYAN, True)
+                self.text("BOSS DEFEATED" if game.enemy_manager.wave % 5 == 0 else "WAVE CLEARED", 44, (WIDTH//2, HEIGHT//2+lift), CYAN, True)
                 reach = int(120 * progress)
                 pg.draw.line(self.screen, CYAN, (WIDTH//2-reach, HEIGHT//2+32),
                              (WIDTH//2+reach, HEIGHT//2+32), 2)
