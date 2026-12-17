@@ -47,6 +47,7 @@ class Player(Entity):
         self.weapon_time = 0
         self.cooldown = 0
         self.invulnerable = 0
+        self.shield = 0
         pg.draw.polygon(self.image, (38, 112, 156), [(24, 2), (46, 45), (24, 37), (2, 45)])
         pg.draw.polygon(self.image, CYAN, [(24, 2), (46, 45), (24, 37), (2, 45)], 2)
         pg.draw.polygon(self.image, WHITE, [(24, 7), (32, 29), (24, 25), (16, 29)])
@@ -69,9 +70,21 @@ class Player(Entity):
                 self.weapon_time = 0
                 self.weapon = Standard()
         self.invulnerable = max(0, self.invulnerable - dt)
+        self.shield = max(0, self.shield - dt)
+        if self.shield < 1e-9:
+            self.shield = 0
+
+    def protect(self):
+        self.shield = 6.0
+
+    def repair(self):
+        before = self.hp
+        if self.alive_health:
+            self._hp = min(self.max_hp, self.hp + 30)
+        return self.hp - before
 
     def take_damage(self, amount):
-        if self.invulnerable <= 0:
+        if self.shield <= 0 and self.invulnerable <= 0:
             super().take_damage(amount)
             self.invulnerable = 0.8
             return True

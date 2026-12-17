@@ -40,3 +40,15 @@ class WeaponTests(unittest.TestCase):
         self.assertEqual(len(pulse.targets(enemies)), 2)
         self.assertFalse(pulse.targets(enemies))
         self.assertTrue(pulse.damage >= 2)
+
+    def test_shield_and_repair(self):
+        player = Player()
+        player.take_damage(20)
+        self.assertEqual(player.repair(), 20)
+        self.assertEqual(player.repair(), 0)
+        player.protect()
+        player.update(5, Keyboard())
+        self.assertFalse(player.take_damage(20))
+        player.update(1, Keyboard())
+        self.assertTrue(player.take_damage(100))
+        self.assertEqual(player.repair(), 0)
