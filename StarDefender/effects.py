@@ -27,8 +27,14 @@ class Effects:
     def reset(self):
         self.particles = deque(maxlen=320)
         self.bursts = deque(maxlen=24)
+        self.damage = 0
+        self.age = 0
+        self.muzzle = 0
 
     def update(self, hits, dt):
+        self.age += dt
+        self.muzzle = max(0, self.muzzle - dt)
+        self.damage = max(0, self.damage - dt)
         for p in self.particles:
             p.pos += p.velocity * dt
             p.velocity *= max(0, 1 - 4 * dt)

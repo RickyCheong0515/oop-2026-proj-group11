@@ -96,6 +96,7 @@ class Game:
             if bullet:
                 self.bullets.add(bullet)
                 self.audio.play("shot")
+                self.effects.muzzle = .065
         self.bullets.update(dt)
         wave = self.enemy_manager.wave
         self.enemy_manager.update(dt)

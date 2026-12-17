@@ -1,3 +1,4 @@
+import math
 import pygame as pg
 from states import State
 from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
@@ -61,10 +62,26 @@ class Renderer:
         if game.state == State.MENU:
             self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
+            for bullet in game.bullets:
+                x, y = bullet.rect.midbottom
+                pg.draw.line(self.screen, (25, 92, 152), (x, y), (x, y+23), 2)
+                pg.draw.line(self.screen, CYAN, (x, y), (x, y+10), 3)
             game.bullets.draw(self.screen)
             for enemy in game.enemy_manager.enemies:
                 enemy.draw(self.screen)
-            game.player.draw(self.screen)
+            ship = game.player
+            x, y = ship.rect.midbottom
+            if ship.invulnerable <= 0 or int(ship.invulnerable * 16) % 2 == 0:
+                length = 12 + int(5 * math.sin(game.effects.age * 44))
+                pg.draw.polygon(self.screen, (42, 152, 250),
+                                [(x-7, y-12), (x+7, y-12), (x, y+length)])
+                pg.draw.polygon(self.screen, CYAN, [(x-4, y-6), (x+4, y-6), (x, y+length//2)])
+            ship.draw(self.screen)
+            if game.effects.muzzle:
+                y = ship.rect.top
+                radius = int(175 * game.effects.muzzle)
+                pg.draw.line(self.screen, CYAN, (x-radius, y), (x+radius, y), 3)
+                pg.draw.circle(self.screen, WHITE, (x, y), radius//2)
             for spark in game.effects.particles:
                 ratio = spark.life / spark.duration
                 color = tuple(int(c * ratio) for c in spark.color)
