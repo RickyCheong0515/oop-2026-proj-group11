@@ -181,8 +181,8 @@ function show_infobox() {
     <title>Star Defender</title>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="height=device-height, initial-scale=1.0">
+
+
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes"/>
 
@@ -284,7 +284,7 @@ function show_infobox() {
 */
     </script>
 
-    <script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
+
 
 
     <style id="star-defender-responsive">
@@ -310,8 +310,7 @@ function show_infobox() {
             border: 0 !important;
             background: #070c1c;
         }
-    </style>
-    
+    </style><meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 
 <body>
@@ -460,5 +459,235 @@ frameborder="1"
 
     </script>
 
+<script>
+window.sdBest = value => {
+    try {
+        const key = "star-defender.best.v1";
+        const old = Number(localStorage.getItem(key));
+        const best = Number.isSafeInteger(old) && old >= 0 ? old : 0;
+        if (value > best) localStorage.setItem(key, String(value));
+        return String(Math.max(best, value));
+    } catch {
+        return "unavailable";
+    }
+};
+</script>
+<style>
+#sd-ui {position:fixed; inset:0; z-index:2147483646; pointer-events:none;
+  font: bold 13px system-ui; color:#effbff; user-select:none; -webkit-user-select:none}
+#sd-ui button,#sd-pad {pointer-events:auto; touch-action:none; cursor:pointer;
+  background:#0c1e36ef; color:#92eeff; border:1px solid #387596; border-radius:12px;
+  font:inherit; min-height:44px; min-width:44px; padding:0 10px}
+#sd-ui button:active,#sd-ui button[aria-pressed=true] {background:#176780;color:white}
+#sd-tools {position:absolute; top:max(6px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right));
+  display:flex;gap:5px}
+#sd-pad,#sd-ui #sd-fire {position:absolute;bottom:max(14px,env(safe-area-inset-bottom));
+  width:clamp(92px,29vmin,146px);aspect-ratio:1;border-radius:50%;padding:0}
+#sd-pad {left:max(14px,env(safe-area-inset-left));background:#132c48b3;display:grid;place-items:center}
+#sd-knob {width:43%;height:43%;border-radius:50%;background:#43cce2;box-shadow:0 0 18px #229ddd80}
+#sd-ui #sd-fire {right:max(14px,env(safe-area-inset-right));background:#762d45d9;
+  border:2px solid #ff8793;color:white;font-size:17px;letter-spacing:2px}
+#sd-ui #sd-fire.active {background:#c24754}
+#sd-load {position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  width:90%;text-align:center;color:#8cefff;font-size:15px}
+#sd-ui [hidden] {display:none!important}
+#canvas {touch-action:none}
+#sd-tools {left:0;right:0;justify-content:center;flex-wrap:wrap;pointer-events:none}
+#sd-ui button {padding:0 7px}
+html:not(.sd-touch) #sd-pad,html:not(.sd-touch) #sd-fire {display:none}
+html body #canvas {
+  --room: calc(100dvh - 58px);
+  top:calc(50% + 29px)!important;
+  width:min(100vw, calc(var(--room)*1.5))!important;
+  height:min(var(--room), 66.666667vw)!important
+}
+#sd-stats {display:none}
+@media (max-aspect-ratio: 2/3) and (min-height: 530px) {
+  html.sd-touch #sd-stats {display:flex;justify-content:space-evenly;
+    position:absolute;left:4%;width:92%;top:16%;font-size:clamp(13px,4vw,20px);
+    color:#77e8ff; font-variant-numeric:tabular-nums}
+}
+@media (orientation:portrait) {
+  html.sd-touch body #canvas {
+    --room:calc(100dvh - 58px - clamp(92px,29vmin,146px) - 32px);
+    top:calc(58px + var(--room)/2)!important
+  }
+}
+@media (orientation:landscape) {
+  html.sd-touch body #canvas {
+    --space:calc(100vw - 2 * clamp(92px,29vmin,146px) - 44px);
+    width:min(var(--space),calc(var(--room)*1.5))!important;
+    height:min(var(--room),calc(var(--space)/1.5))!important
+  }
+}
+@media (max-width:440px) {
+  #sd-ui button {font-size:11px;padding:0 4px}
+  #sd-tools {gap:2px}
+}
+</style>
+<div id="sd-ui">
+  <div id="sd-load" role="status">Loading Star Defender &middot; Tap Start to play</div>
+  <div id="sd-stats"><span id="sd-hull"></span><span id="sd-wave"></span><span id="sd-score"></span></div>
+  <div id="sd-tools">
+    <button id="sd-play">Start</button>
+    <button id="sd-retry" hidden>Retry</button>
+    <button id="sd-sound" aria-label="Toggle sound">SFX</button>
+    <button id="sd-shake" aria-label="Toggle shake">Shake</button>
+    <button id="sd-auto" aria-pressed="false">Auto</button>
+    <button id="sd-full" aria-label="Toggle fullscreen">Full</button>
+  </div>
+  <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
+  <button id="sd-fire">FIRE</button>
+</div>
+<script>
+(() => {
+  let context;
+  const clips = new Map(), active = new Set();
+  function unlock() {
+    try {
+      context ||= new AudioContext();
+      if (context.state === "suspended") context.resume().catch(() => {});
+    } catch {} // Gameplay also works without audio hardware.
+  }
+  addEventListener("pointerdown", unlock, true);
+  addEventListener("keydown", unlock, true);
+  window.sdCue = (name, duration, start, end, mix, gain) => {
+    if (!context || context.state !== "running" || active.size >= 12) return;
+    if (!clips.has(name)) {
+      const rate = context.sampleRate;
+      const clip = context.createBuffer(1, Math.round(rate*duration), rate);
+      const data = clip.getChannelData(0);
+      let phase = 0, noise = 0;
+      for (let i=0; i<data.length; i++) {
+        const u = i/data.length;
+        phase += 2*Math.PI*(start+(end-start)*u)/rate;
+        noise = .65*noise + .35*(2*Math.random()-1);
+        data[i] = gain*Math.min(1,i/(rate*.002))*(1-u)**2*((1-mix)*Math.sin(phase)+mix*noise);
+      }
+      clips.set(name, clip);
+    }
+    const source = context.createBufferSource();
+    source.buffer = clips.get(name);
+    source.connect(context.destination);
+    source.onended = () => active.delete(source);
+    active.add(source);
+    source.start();
+  };
+  window.sdSilence = () => {
+    for (const source of active) source.stop();
+    active.clear();
+  };
+  const el = id => document.getElementById("sd-" + id);
+  let move = 0, commands = 0, stick = null, trigger = null, auto = false, state = "";
+  el("tools").addEventListener("click", e => e.target.blur());
+  const touchMode = () => document.documentElement.classList.add("sd-touch");
+  if (navigator.maxTouchPoints || matchMedia("(pointer: coarse)").matches) touchMode();
+  addEventListener("pointerdown", e => { if (e.pointerType === "touch") touchMode(); });
+  const pad = el("pad"), fire = el("fire");
+  function steer(e) {
+    if (e.pointerId !== stick) return;
+    const rect = pad.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width/2, y = e.clientY - rect.top - rect.height/2;
+    const d = Math.hypot(x,y), scale = Math.min(1, rect.width*.26/(d || 1));
+    el("knob").style.transform = "translate("+x*scale+"px,"+y*scale+"px)";
+    move = 0;
+    if (d < rect.width*.1) return;
+    if (Math.abs(x) > d*.38) move |= x < 0 ? 1 : 2;
+    if (Math.abs(y) > d*.38) move |= y < 0 ? 4 : 8;
+  }
+  pad.onpointerdown = e => {
+    if (stick !== null) return;
+    stick = e.pointerId;
+    pad.setPointerCapture(stick);
+    steer(e);
+  };
+  pad.onpointermove = steer;
+  fire.onpointerdown = e => {
+    if (trigger !== null) return;
+    trigger = e.pointerId;
+    fire.setPointerCapture(trigger);
+    commands |= 512;
+    fire.classList.add("active");
+  };
+  function release(id) {
+    if (stick === id) {
+      move = 0; stick = null; el("knob").style.transform = "";
+    }
+    if (trigger === id) {
+      trigger = null; fire.classList.remove("active");
+    }
+  }
+  for (const node of [pad, fire]) {
+    for (const type of ["pointerup","pointercancel","lostpointercapture"])
+      node.addEventListener(type, e => release(e.pointerId));
+    node.oncontextmenu = e => e.preventDefault();
+  }
+  el("sound").onclick = () => commands |= 128;
+  el("shake").onclick = () => commands |= 256;
+  el("play").onclick = () => {
+    commands |= 32;
+    if (!state) el("load").textContent = "Starting game...";
+  };
+  el("retry").onclick = () => commands |= 64;
+  el("auto").onclick = () => {
+    auto = !auto;
+    el("auto").setAttribute("aria-pressed", String(auto));
+  };
+  const full = el("full");
+  const root = document.documentElement;
+  function syncFull() {
+    full.textContent = document.fullscreenElement || document.webkitFullscreenElement ? "Exit" : "Full";
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement)
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else
+        await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } catch {
+      full.textContent = "N/A";
+      full.title = "Fullscreen unavailable here";
+    }
+  }
+  full.hidden = !(root.requestFullscreen || root.webkitRequestFullscreen);
+  full.onclick = toggleFull;
+  for (const type of ["fullscreenchange", "webkitfullscreenchange"])
+    document.addEventListener(type, syncFull);
+  window.addEventListener("keydown", e => {
+    if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !full.hidden) {
+      e.preventDefault();
+      toggleFull();
+    }
+  }, true);
+  function reset() {
+    release(stick);
+    release(trigger);
+    commands = 1024;
+  }
+  window.addEventListener("blur", reset);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+  window.addEventListener("pagehide", reset);
+  window.addEventListener("resize", () => { release(stick); release(trigger); });
+  setTimeout(() => {
+    if (!state) el("load").textContent = "Still loading. Tap Start or check your connection.";
+  }, 18000);
+  window.sdStats = (hp, wave, score) => {
+    el("hull").textContent = "HP " + hp;
+    el("wave").textContent = "WAVE " + wave;
+    el("score").textContent = "SCORE " + score;
+  };
+  window.sdRead = next => {
+    if (state !== next) {
+      el("load").hidden = true;
+      state = next;
+      el("play").textContent = ({MENU:"Start", PLAYING:"Pause", PAUSED:"Resume", GAME_OVER:"Replay"})[state];
+      el("retry").hidden = state !== "PAUSED";
+    }
+    const bits = commands | move | ((trigger !== null || auto) ? 16 : 0);
+    commands = 0;
+    return bits;
+  };
+})();
+</script>
 </body>
 </html>
