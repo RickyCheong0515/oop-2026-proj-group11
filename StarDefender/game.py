@@ -163,7 +163,15 @@ class Game:
         if self.touch:
             actions, fire, blur = self.touch.poll(self.state)
             self.keyboard.pointer = self.touch.held
-            if fire and self.state == State.PLAYING:
+            if blur:
+                self.keyboard.clear()
+                self.pending_fire = False
+                self.stepper.reset()
+                elapsed_ms = 0
+                actions = []
+                if self.state == State.PLAYING:
+                    self.action(pg.K_p)
+            if fire and not blur and self.state == State.PLAYING:
                 self.pending_fire = True
             for action in actions:
                 self.action(action)
