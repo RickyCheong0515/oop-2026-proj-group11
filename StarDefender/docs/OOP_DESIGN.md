@@ -105,3 +105,32 @@ Pygame Rect 負責矩形碰撞判斷，Vector2 保存浮點座標。
 7. 執行測試指令，展示自動測試結果。
 
 本版不使用 pybind11，所有機制皆以 Python 實作。若把它當成日後擴充方向，應清楚區分已實作與未實作功能。
+
+## v1.6　武器策略模式（Strategy Pattern）
+
+Player 持有一個 Weapon 物件。按下射擊鍵後，Player.shoot 檢查冷卻時間並呼叫 weapon.fire(origin)，Game 將傳回的所有彈體加入同一個群組。拾取道具時，Player.equip 更換策略，飛船本身和場上的子彈都會保留。
+
+~~~mermaid
+classDiagram
+    Player o-- Weapon
+    Weapon <|-- Standard
+    Weapon <|-- TripleShot
+    Weapon <|-- Laser
+    Standard ..> Bullet
+    TripleShot ..> Bullet
+    Laser ..> LaserPulse
+    Bullet <|-- LaserPulse
+    Pickup ..> Player
+    class Weapon {
+        <<abstract>>
+        +name
+        +cooldown
+        +cue
+        +fire(origin)
+    }
+~~~
+
+- Standard 每輪發射一顆，冷卻 0.17 秒。TripleShot 每輪三顆，冷卻 0.22 秒。Laser 每輪一束，冷卻 0.32 秒。冷卻由玩家統一管理，切換武器無法跳過剩餘冷卻。
+- Bullet.targets 命中一個目標便移除彈體。LaserPulse.targets 保存已命中的目標，防止 120 Hz 更新期間重複扣血。CollisionManager 負責套用傷害與計分。
+- Drops 只消費 kill 事件。掉落順序與敵機生成使用不同的亂數產生器。護盾和回血直接修改防禦狀態，與武器策略互相獨立。
+- 新增武器時實作 Weapon.fire，設定名稱、冷卻和音效，再加入拾取規則與圖示。可用 tests/test_upgrades.py 驗證替換、碰撞與狀態重設。
