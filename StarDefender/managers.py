@@ -2,6 +2,7 @@
 from scores import ScoreManager  # compatibility for existing callers
 import random
 from barrage import Barrage
+from collision import resolve_targets
 from fleet import Gunner, Corsair, BOSSES
 from typing import NamedTuple
 import pygame as pg
@@ -73,10 +74,13 @@ class Impact(NamedTuple):
 
 class CollisionManager:
     """Projectiles select targets; only this manager awards kills."""
+    def __init__(self, mode="original"):
+        self.mode = mode
+
     def resolve(self, player, bullets, enemies, score):
         events = []
-        for bullet in list(bullets):
-            for enemy in bullet.targets(enemies):
+        for bullet, targets in resolve_targets(bullets, enemies, self.mode):
+            for enemy in targets:
                 enemy.take_damage(bullet.damage)
                 if not enemy.alive_health:
                     events.append(Impact("kill", tuple(enemy.position), enemy.points))
