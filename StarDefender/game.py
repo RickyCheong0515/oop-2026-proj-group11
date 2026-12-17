@@ -1,5 +1,7 @@
 """Game loop, game state, HUD and original procedural graphics."""
 from enum import Enum, auto
+import asyncio
+import sys
 import random
 import pygame as pg
 from controls import Keyboard
@@ -19,7 +21,8 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.1')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.2')
+        self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
         pg.key.stop_text_input()
         self.keyboard = Keyboard()
@@ -58,7 +61,7 @@ class Game:
                 self.state = State.PLAYING
             elif self.state == State.GAME_OVER:
                 self.state = State.MENU
-            else:
+            elif not self.web:
                 self.running = False
         elif key == pg.K_RETURN and self.state in (State.MENU, State.GAME_OVER):
             self.start()
@@ -165,15 +168,16 @@ class Game:
                 self.overlay('GAME OVER', f'Score: {self.score.score}   |   Wave: {self.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {self.score.highscore}' + (' (save failed)' if self.score.save_error else ''))
         pg.display.flip()
 
-    def run(self):
+    async def run(self):
         try:
             while self.running:
-                dt = min(self.clock.tick(FPS) / 1000, 0.05)
+                dt = min(self.clock.tick(0 if self.web else FPS) / 1000, 0.05)
                 for event in pg.event.get():
                     self.handle_event(event)
                 if self.running:
                     self.update(dt)
                     self.draw()
+                await asyncio.sleep(0)  # Yield control to the browser each frame.
         finally:
             self.score.save()
             pg.quit()
