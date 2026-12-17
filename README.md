@@ -11,6 +11,22 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+## v1.6　武器升級與道具
+
+按住空白鍵連續射擊，駕駛飛船接觸道具即可拾取。擊毀第 2 架敵機時首次掉落，之後每擊毀 3 架再掉一件。每組四件的順序隨機，每種各一件。撞毀和漏掉的敵機不計入掉落進度。
+
+| 道具 | 外觀 | 效果 |
+|---|---|---|
+| TRIPLE | 金色三叉 | 12 秒內每輪同時向左 15°、正前方、右 15° 射擊 |
+| LASER | 粉紅光束 | 12 秒內發射貫穿脈衝，每束對同一敵人只造成一次 2 點傷害 |
+| SHIELD | 藍色盾牌 | 6 秒內抵擋碰撞及敵人越界造成的傷害 |
+| REPAIR | 綠色十字 | 立即回復最多 30 HP。滿血時拾取仍會消耗道具 |
+
+新武器會取代現有武器，重複拾取會刷新時間。護盾可與任一武器並用。暫停會凍結所有倒數，重玩會清除升級與掉落物。按 P 查看道具效果時間。
+
+[武器策略設計](StarDefender/docs/OOP_DESIGN.md)
+
+
 ## v1.5
 
 [Combat effects and audio](CHANGELOG.md) | M: sound on/off | V: screen shake on/off
