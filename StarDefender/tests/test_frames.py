@@ -52,3 +52,20 @@ class FrameTests(unittest.TestCase):
         game.frame(100, [pg.event.Event(pg.QUIT), pg.event.Event(pg.KEYDOWN, key=pg.K_p)])
         self.assertFalse(game.running)
         self.assertEqual(game.state, State.PLAYING)
+
+    def test_tap_between_ticks_fires_once(self):
+        game = self.game
+        game.frame(3, [pg.event.Event(pg.KEYDOWN, key=pg.K_SPACE)])
+        game.frame(3, [pg.event.Event(pg.KEYUP, key=pg.K_SPACE)])
+        self.assertFalse(game.bullets)
+        game.frame(3, [])
+        game.advance(200)
+        self.assertEqual(len(game.bullets), 1)
+
+    def test_focus_loss_cancels_buffered_shot(self):
+        game = self.game
+        game.frame(3, [pg.event.Event(pg.KEYDOWN, key=pg.K_SPACE)])
+        game.frame(3, [pg.event.Event(pg.WINDOWFOCUSLOST)])
+        game.frame(3, [pg.event.Event(pg.KEYDOWN, key=pg.K_p)])
+        game.advance(20)
+        self.assertFalse(game.bullets)

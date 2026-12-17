@@ -22,6 +22,7 @@ class Game:
         # This game does not accept typed text. Avoid invoking the OS IME.
         pg.key.stop_text_input()
         self.keyboard = Keyboard()
+        self.pending_fire = False
         self.clock = pg.time.Clock()
         self.stepper = FixedStep()
         self.renderer = Renderer(self.screen)
@@ -36,6 +37,7 @@ class Game:
 
     def start(self):
         self.stepper.reset()
+        self.pending_fire = False
         self.player = Player()
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
@@ -50,6 +52,8 @@ class Game:
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
+        if key == pg.K_SPACE and self.state == State.PLAYING:
+            self.pending_fire = True
         if key in (pg.K_ESCAPE, pg.K_p):
             if key == pg.K_ESCAPE and self.state == State.GAME_OVER:
                 self.state = State.MENU
@@ -71,7 +75,8 @@ class Game:
         if keys is None:
             keys = self.keyboard
         self.player.update(dt, keys)
-        if keys[pg.K_SPACE]:
+        if self.pending_fire or keys[pg.K_SPACE]:
+            self.pending_fire = False
             bullet = self.player.shoot()
             if bullet:
                 self.bullets.add(bullet)
@@ -98,6 +103,7 @@ class Game:
             if not self.running:
                 return
             if previous != self.state or player is not self.player:
+                self.pending_fire = False
                 # Elapsed time belongs to the previous state or round.
                 self.stepper.reset()
                 elapsed_ms = 0
