@@ -1,6 +1,6 @@
 """Weapon strategies produce one volley; Player owns the cooldown."""
 from abc import ABC, abstractmethod
-from bullet import Bullet
+from bullet import Bullet, LaserPulse
 
 
 class Weapon(ABC):
@@ -27,3 +27,12 @@ class TripleShot(Weapon):
 
     def fire(self, origin):
         return tuple(Bullet(origin, angle) for angle in (-15, 0, 15))
+
+
+class Laser(Weapon):
+    name = "LASER"
+    cooldown = .32
+    cue = "laser"
+
+    def fire(self, origin):
+        return (LaserPulse(origin),)
