@@ -69,5 +69,17 @@ class GridTests(unittest.TestCase):
             return (log, score.score, [e.hp for e in targets], [s.alive() for s in projectiles])
         for seed in range(12):
             expected = run("original", seed)
-            for mode in ["scan", "rect", "grid"] + (["native"] if native else []):
+            for mode in ["scan", "rect", "grid", "auto"] + (["native"] if native else []):
                 self.assertEqual(run(mode, seed), expected)
+
+    def test_auto_thresholds_and_fallback(self):
+        from collision import select_backend
+        from unittest.mock import patch
+        with patch("collision.native", None):
+            self.assertEqual(select_backend(16, 1), "original")
+            self.assertEqual(select_backend(6, 4), "original")
+            self.assertEqual(select_backend(16, 8), "rect")
+            self.assertEqual(select_backend(250, 250), "grid")
+        with patch("collision.native", object()):
+            self.assertEqual(select_backend(50, 50), "rect")
+            self.assertEqual(select_backend(100, 100), "native")

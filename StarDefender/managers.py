@@ -74,7 +74,7 @@ class Impact(NamedTuple):
 
 class CollisionManager:
     """Projectiles select targets; only this manager awards kills."""
-    def __init__(self, mode="original"):
+    def __init__(self, mode="auto"):
         self.mode = mode
 
     def resolve(self, player, bullets, enemies, score):

@@ -39,9 +39,23 @@ def accelerated_grid():
 native = accelerated_grid()
 
 
+def select_backend(shots, enemies):
+    """Dispatch by potential pairs, avoiding grid setup for sparse frames."""
+    pairs = shots * enemies
+    if min(shots, enemies) <= 2 or pairs < 64:
+        return "original"
+    if native is not None and pairs >= 10000:
+        return "native"
+    if pairs >= 62500:
+        return "grid"
+    return "rect"
+
+
 def resolve_targets(bullets, enemies, mode):
     if not bullets or not enemies:
         return
+    if mode == "auto":
+        mode = select_backend(len(bullets), len(enemies))
     shots = bullets.sprites()
     if mode == "original":
         for shot in shots:
@@ -52,7 +66,8 @@ def resolve_targets(bullets, enemies, mode):
         rects = [e.rect for e in targets]
         for shot in shots:
             indices = shot.rect.collidelistall(rects)
-            yield shot, shot.accept(targets[i] for i in indices if targets[i].alive_health)
+            if indices:
+                yield shot, shot.accept(targets[i] for i in indices if targets[i].alive_health)
         return
     if mode == "scan":
         for shot in shots:
@@ -65,4 +80,5 @@ def resolve_targets(bullets, enemies, mode):
     rows = search([s.rect for s in shots], [e.rect for e in targets])
     for shot, row in zip(shots, rows):
         # Previous volleys may have removed enemies since this snapshot.
-        yield shot, shot.accept(targets[i] for i in row if targets[i].alive_health)
+        if row:
+            yield shot, shot.accept(targets[i] for i in row if targets[i].alive_health)
