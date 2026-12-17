@@ -38,9 +38,13 @@ class Renderer:
         if game.player.hp:
             pg.draw.rect(self.screen, CYAN if game.player.hp > 30 else RED, (24, 39, round(175 * game.player.hp / game.player.max_hp), 12), border_radius=6)
         self.text(f'{game.player.hp}%', 22, (24, 56))
-        for label, value, x in [('SCORE', game.score.score, 265), ('WAVE', game.enemy_manager.wave, 475), ('BEST', game.score.highscore, 660)]:
-            self.text(label, 22, (x, 13), MUTED)
-            self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
+        boss = game.enemy_manager.boss
+        if boss:
+            self.boss_hud(boss)
+        else:
+            for label, value, x in [('SCORE', game.score.score, 265), ('WAVE', game.enemy_manager.wave, 475), ('BEST', game.score.highscore, 660)]:
+                self.text(label, 22, (x, 13), MUTED)
+                self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
         self.text("V: Shake " + ("ON" if game.shake else "OFF"), 22, (770, 10), MUTED)
         ship = game.player
         name = ship.weapon.name
@@ -48,6 +52,8 @@ class Renderer:
         self.text(label, 22, (265, 61), COLORS.get(name, MUTED))
         if ship.shield:
             self.text(f"SHIELD  {math.ceil(ship.shield)}s", 22, (475, 61), COLORS["SHIELD"])
+        if boss:
+            self.text(f"W{game.enemy_manager.wave}  {game.score.score:05}", 22, (619, 61), WHITE)
         self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
         self.text('P: Pause / R: Restart', 22, (770, 58), MUTED)
 
@@ -71,12 +77,12 @@ class Renderer:
 
     def boss_hud(self, boss):
         color = boss.accent if boss.phase == 1 else RED
-        pg.draw.rect(self.screen, (11, 18, 39), (208, PLAY_TOP, 544, 43), border_radius=8)
-        self.text(boss.name, 22, (222, PLAY_TOP+5), color)
-        self.text(f"PHASE {boss.phase}", 22, (495, PLAY_TOP+5), WHITE)
-        self.text(f"{boss.hp} / {boss.max_hp}", 22, (650, PLAY_TOP+5), WHITE)
-        pg.draw.rect(self.screen, (53, 54, 80), (222, PLAY_TOP+26, 516, 7))
-        pg.draw.rect(self.screen, color, (222, PLAY_TOP+26, round(516*boss.hp/boss.max_hp), 7))
+        pg.draw.rect(self.screen, (11, 18, 39), (208, 8, 544, 43), border_radius=8)
+        self.text(boss.name, 22, (222, 13), color)
+        self.text(f"PHASE {boss.phase}", 22, (495, 13), WHITE)
+        self.text(f"{boss.hp} / {boss.max_hp}", 22, (650, 13), WHITE)
+        pg.draw.rect(self.screen, (53, 54, 80), (222, 36, 516, 7))
+        pg.draw.rect(self.screen, color, (222, 36, round(516*boss.hp/boss.max_hp), 7))
 
     def damage_feedback(self, game):
         strength = game.effects.damage / .24
@@ -151,12 +157,10 @@ class Renderer:
                     tint = tuple(int(c * min(1, (.6-age)*5)) for c in WHITE)
                     self.text(f"+{points}", 22, (int(x), int(y-12-age*62)), tint, True)
             if game.notice_time:
-                self.text(game.notice, 24, (WIDTH//2, PLAY_TOP + (64 if game.enemy_manager.boss else 22)), WHITE, True)
+                self.text(game.notice, 24, (WIDTH//2, PLAY_TOP + 22), WHITE, True)
             game.enemy_manager.field.draw(self.screen)
             self.damage_feedback(game)
             self.hud(game)
-            if game.enemy_manager.boss:
-                self.boss_hud(game.enemy_manager.boss)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
                 progress = min(1, game.enemy_manager.intermission / .32)
                 lift = round(32 * (1-progress)**3)
