@@ -9,6 +9,7 @@ import pygame as pg
 
 # duration, start Hz, end Hz, noise mix, gain
 CUES = {
+    "laser": (.19, 1740, 100, .08, .21),
     "shot": (.085, 1050, 260, .04, .17),
     "hit": (.068, 540, 170, .32, .26),
     "kill": (.29, 165, 39, .69, .46),

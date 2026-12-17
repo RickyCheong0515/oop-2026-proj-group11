@@ -29,3 +29,23 @@ class Bullet(pg.sprite.Sprite):
         self.rect.center = (round(self.position.x), round(self.position.y))
         if self.rect.bottom < 0 or self.rect.right < 0 or self.rect.left > WIDTH:
             self.kill()
+
+
+class LaserPulse(Bullet):
+    """Pierce each enemy once, including across overlapping simulation ticks."""
+    def __init__(self, position):
+        super().__init__(position)
+        self.speed = 1100
+        self.damage = 2
+        self.struck = set()
+        self.image = pg.Surface((12, 82), pg.SRCALPHA)
+        for width, color in ((12, (255, 42, 120, 80)), (7, (255, 50, 132)), (3, (255, 238, 249))):
+            pg.draw.line(self.image, color, (5, 0), (5, 81), width)
+        self.position.y -= 41
+        self.rect = self.image.get_rect(center=self.position)
+
+    def targets(self, enemies):
+        targets = [enemy for enemy in pg.sprite.spritecollide(self, enemies, False)
+                   if enemy not in self.struck]
+        self.struck.update(targets)
+        return targets
