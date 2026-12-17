@@ -4,6 +4,8 @@ from settings import CYAN, WIDTH
 
 
 class Bullet(pg.sprite.Sprite):
+    trail_length = 23
+
     def __init__(self, position, angle=0):
         super().__init__()
         self.position = pg.Vector2(position)
@@ -33,6 +35,8 @@ class Bullet(pg.sprite.Sprite):
 
 class LaserPulse(Bullet):
     """Pierce each enemy once, including across overlapping simulation ticks."""
+    trail_length = 0
+
     def __init__(self, position):
         super().__init__(position)
         self.speed = 1100
