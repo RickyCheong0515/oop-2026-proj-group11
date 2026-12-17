@@ -134,3 +134,24 @@ classDiagram
 - Bullet.targets 命中一個目標便移除彈體。LaserPulse.targets 保存已命中的目標，防止 120 Hz 更新期間重複扣血。CollisionManager 負責套用傷害與計分。
 - Drops 只消費 kill 事件。掉落順序與敵機生成使用不同的亂數產生器。護盾和回血直接修改防禦狀態，與武器策略互相獨立。
 - 新增武器時實作 Weapon.fire，設定名稱、冷卻和音效，再加入拾取規則與圖示。可用 tests/test_upgrades.py 驗證替換、碰撞與狀態重設。
+
+## v1.7　敵機多型與彈幕生命週期
+
+EnemyManager 依波次及生成序號呼叫 EnemyFactory.create。每輪固定更新先移動既有敵彈與敵機，再透過 Enemy.attack 發動攻擊。BasicEnemy 與 FastEnemy 保留空實作。Gunner 和 Flagship 負責各自的發射時機，子類別透過 pattern 回傳不同的速度向量，無須修改 Game 的射擊流程。
+
+~~~mermaid
+classDiagram
+    Enemy <|-- Gunner
+    Gunner <|-- Corsair
+    Enemy <|-- Flagship
+    Flagship <|-- PhantomHunter
+    Flagship <|-- VoidDestroyer
+    Flagship <|-- StellarOverlord
+    EnemyManager *-- Barrage
+    Barrage *-- Orb
+    EnemyManager --> EnemyFactory
+~~~
+
+barrage.py 將瞄準、扇形與環形彈道計算分開。Barrage 最多保留 160 發敵彈，移出遊戲區即回收。玩家子彈和敵彈分組處理。Game 優先結算擊毀，清場時移除所有敵彈，否則由 Barrage.strike 呼叫 Player.take_damage 沿用護盾與受傷後的無敵時間。重玩會建立全新的 EnemyManager。
+
+測試位於 tests/test_barrage.py，涵蓋速度與對稱性、同時命中、首領循環、階段切換、碰撞、雷射計分、暫停和重玩。
