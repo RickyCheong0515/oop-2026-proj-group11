@@ -38,3 +38,12 @@ class BalanceTests(unittest.TestCase):
                 ship.update(1 / 120)
             self.assertGreaterEqual(ship.rect.top, HEIGHT)
             self.assertGreaterEqual(visible / 120, minimum)
+
+    def test_late_waves_space_out_arrivals(self):
+        manager = EnemyManager()
+        manager.wave = 99
+        manager.spawn_timer = 0
+        manager.update(1/120)
+        self.assertGreaterEqual(manager.spawn_timer, .42)
+        manager.update(.4)
+        self.assertEqual(len(manager.enemies), 1)
