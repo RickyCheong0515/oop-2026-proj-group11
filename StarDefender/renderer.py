@@ -1,0 +1,75 @@
+import pygame as pg
+from states import State
+from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
+
+
+class Renderer:
+    def __init__(self, screen):
+        self.screen = screen
+        self.fonts = {size: pg.font.Font(None, size) for size in (22, 24, 28, 34, 44, 72)}
+
+    def text(self, text, size, pos, color=WHITE, center=False):
+        img = self.fonts[size].render(text, True, color)
+        self.screen.blit(img, img.get_rect(center=pos) if center else pos)
+
+    def background(self, game):
+        self.screen.fill(BG)
+        for star in game.stars:
+            x, y, speed = star
+            tone = int(65 + speed)
+            pg.draw.circle(self.screen, (tone // 2, tone * 3 // 4, tone), (int(x), int(y)), 1 if speed < 85 else 2)
+        for x in range(0, WIDTH, 80):
+            pg.draw.line(self.screen, (12, 23, 42), (x, PLAY_TOP), (x, HEIGHT))
+        for y in range(PLAY_TOP, HEIGHT, 80):
+            pg.draw.line(self.screen, (12, 23, 42), (0, y), (WIDTH, y))
+
+    def hud(self, game):
+        pg.draw.rect(self.screen, (12, 24, 44), (0, 0, WIDTH, PLAY_TOP))
+        pg.draw.line(self.screen, (35, 76, 105), (0, PLAY_TOP - 1), (WIDTH, PLAY_TOP - 1))
+        self.text('HULL', 22, (24, 12), MUTED)
+        pg.draw.rect(self.screen, (48, 57, 77), (24, 39, 175, 12), border_radius=6)
+        if game.player.hp:
+            pg.draw.rect(self.screen, CYAN if game.player.hp > 30 else RED, (24, 39, round(175 * game.player.hp / game.player.max_hp), 12), border_radius=6)
+        self.text(f'{game.player.hp}%', 22, (24, 56))
+        for label, value, x in [('SCORE', game.score.score, 265), ('WAVE', game.enemy_manager.wave, 475), ('BEST', game.score.highscore, 660)]:
+            self.text(label, 22, (x, 13), MUTED)
+            self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
+        self.text('P: Pause / R: Restart', 22, (770, 65), MUTED)
+
+    def overlay(self, title, subtitle, hint, extra=''):
+        shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
+        shade.fill((3, 8, 20, 190))
+        self.screen.blit(shade, (0, 0))
+        box = pg.Rect(145, 135, 670, 370)
+        pg.draw.rect(self.screen, (15, 27, 49), box, border_radius=16)
+        pg.draw.rect(self.screen, (54, 107, 139), box, 2, border_radius=16)
+        pg.draw.line(self.screen, CYAN, (WIDTH//2-70, 168), (WIDTH//2+70, 168), 3)
+        self.text(title, 72, (WIDTH//2, 225), CYAN, True)
+        self.text(subtitle, 28, (WIDTH//2, 290), WHITE, True)
+        if extra:
+            self.text(extra, 24, (WIDTH//2, 326), MUTED, True)
+        button = pg.Rect(280, 365, 400, 58)
+        pg.draw.rect(self.screen, (22, 70, 97), button, border_radius=8)
+        pg.draw.rect(self.screen, CYAN, button, 1, border_radius=8)
+        self.text(hint, 28, button.center, WHITE, True)
+        self.text('WASD / Arrows  •  SPACE: Fire  •  P: Pause', 22, (WIDTH//2, 465), MUTED, True)
+
+    def draw(self, game):
+        self.background(game)
+        if game.state == State.MENU:
+            self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'Local best: {game.score.highscore}')
+        else:
+            game.bullets.draw(self.screen)
+            for enemy in game.enemy_manager.enemies:
+                enemy.draw(self.screen)
+            game.player.draw(self.screen)
+            for pos, _, life in game.particles:
+                pg.draw.circle(self.screen, ORANGE, (int(pos.x), int(pos.y)), max(1, int(life * 9)))
+            self.hud(game)
+            if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
+                self.text('WAVE CLEARED', 44, (WIDTH//2, HEIGHT//2), CYAN, True)
+            elif game.state == State.PAUSED:
+                self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart')
+            elif game.state == State.GAME_OVER:
+                self.overlay('GAME OVER', f'Score: {game.score.score}   |   Wave: {game.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {game.score.highscore}' + (' (save failed)' if game.score.save_error else ''))
+        pg.display.flip()
