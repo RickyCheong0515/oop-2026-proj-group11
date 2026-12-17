@@ -57,7 +57,7 @@ class Renderer:
     def draw(self, game):
         self.background(game)
         if game.state == State.MENU:
-            self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'Local best: {game.score.highscore}')
+            self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
             game.bullets.draw(self.screen)
             for enemy in game.enemy_manager.enemies:

@@ -1,4 +1,4 @@
-"""Game loop, game state, HUD and original procedural graphics."""
+"""Coordinate input, simulation and presentation."""
 from states import State
 from timing import FixedStep
 import asyncio
@@ -17,7 +17,7 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.3')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.4')
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
         pg.key.stop_text_input()
