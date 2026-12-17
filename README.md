@@ -11,6 +11,10 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+## v1.5
+
+[Combat effects and audio](CHANGELOG.md) | M: sound on/off | V: screen shake on/off
+
 ## v1.4
 
 [120 Hz simulation, architecture and stability tests](CHANGELOG.md)

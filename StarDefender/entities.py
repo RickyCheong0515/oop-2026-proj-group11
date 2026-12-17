@@ -88,6 +88,16 @@ class Enemy(Entity, ABC):
         self.speed = speed
         self.points = points
         self.age = 0
+        self.flash = 0
+        self.highlight = None
+
+    def take_damage(self, amount):
+        super().take_damage(amount)
+        if amount > 0 and self.alive_health:
+            self.flash = .075
+            if self.highlight is None:
+                self.highlight = self.image.copy()
+                self.highlight.fill((190, 190, 190), special_flags=pg.BLEND_RGB_ADD)
 
     def move(self, dx, dy):
         self.position += pg.Vector2(dx, dy)
@@ -95,7 +105,7 @@ class Enemy(Entity, ABC):
         self.sync_rect()
 
     def draw(self, screen):
-        super().draw(screen)
+        screen.blit(self.highlight if self.flash else self.image, self.rect)
         if self.max_hp > 1:
             pg.draw.rect(screen, (54, 45, 70), (self.rect.left, self.rect.top - 6, self.rect.width, 3))
             pg.draw.rect(screen, RED, (self.rect.left, self.rect.top - 6, round(self.rect.width * self.hp / self.max_hp), 3))
@@ -110,6 +120,7 @@ class BasicEnemy(Enemy):
         pg.draw.circle(self.image, ORANGE, (23, 17), 6)
 
     def update(self, dt, *args):
+        self.flash = max(0, self.flash - dt)
         self.age += dt
         self.move(0, self.speed * dt)
 
@@ -123,5 +134,6 @@ class FastEnemy(Enemy):
         pg.draw.circle(self.image, WHITE, (17, 22), 4)
 
     def update(self, dt, *args):
+        self.flash = max(0, self.flash - dt)
         self.age += dt
         self.move(math.sin(self.age * 5) * 155 * dt, self.speed * dt)

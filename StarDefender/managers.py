@@ -1,6 +1,7 @@
 """Wave spawning, collisions and persistent scoring."""
 from scores import ScoreManager  # compatibility for existing callers
 import random
+from typing import NamedTuple
 import pygame as pg
 from entities import BasicEnemy, FastEnemy
 from settings import WIDTH, HEIGHT
@@ -42,26 +43,36 @@ class EnemyManager:
                 self.intermission = 0
 
 
+class Impact(NamedTuple):
+    kind: str
+    position: tuple
+    points: int = 0
+
+
 class CollisionManager:
     """One bullet hits at most one enemy. Dead enemies score only once."""
     def resolve(self, player, bullets, enemies, score):
-        explosions = []
+        events = []
         for bullet in list(bullets):
             enemy = pg.sprite.spritecollideany(bullet, enemies)
             if enemy:
                 bullet.kill()
                 enemy.take_damage(bullet.damage)
                 if not enemy.alive_health:
-                    explosions.append(tuple(enemy.position))
+                    events.append(Impact("kill", tuple(enemy.position), enemy.points))
                     score.add(enemy.points)
                     enemy.kill()
+                else:
+                    events.append(Impact("hit", bullet.rect.center))
 
         for enemy in list(enemies):
             if enemy.rect.top > HEIGHT:
                 enemy.kill()
-                player.take_damage(10)
+                if player.take_damage(10):
+                    events.append(Impact("damage", player.rect.center))
             elif enemy.rect.colliderect(player.rect):
-                explosions.append(tuple(enemy.position))
+                events.append(Impact("crash", tuple(enemy.position)))
                 enemy.kill()
-                player.take_damage(20)
-        return explosions
+                if player.take_damage(20):
+                    events.append(Impact("damage", player.rect.center))
+        return events

@@ -1,3 +1,4 @@
+import math
 import pygame as pg
 from states import State
 from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
@@ -6,6 +7,10 @@ from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANG
 class Renderer:
     def __init__(self, screen):
         self.screen = screen
+        self.glow = pg.Surface((96, 96), pg.SRCALPHA)
+        for radius in range(48, 0, -1):
+            intensity = (1 - radius / 48) ** 2
+            pg.draw.circle(self.glow, (255, 123, 37, round(240 * intensity)), (48, 48), radius)
         self.fonts = {size: pg.font.Font(None, size) for size in (22, 24, 28, 34, 44, 72)}
 
     def text(self, text, size, pos, color=WHITE, center=False):
@@ -24,6 +29,7 @@ class Renderer:
             pg.draw.line(self.screen, (12, 23, 42), (0, y), (WIDTH, y))
 
     def hud(self, game):
+        audio = "OFF" if game.audio.muted else ("ON" if game.audio.sounds else "N/A")
         pg.draw.rect(self.screen, (12, 24, 44), (0, 0, WIDTH, PLAY_TOP))
         pg.draw.line(self.screen, (35, 76, 105), (0, PLAY_TOP - 1), (WIDTH, PLAY_TOP - 1))
         self.text('HULL', 22, (24, 12), MUTED)
@@ -34,7 +40,9 @@ class Renderer:
         for label, value, x in [('SCORE', game.score.score, 265), ('WAVE', game.enemy_manager.wave, 475), ('BEST', game.score.highscore, 660)]:
             self.text(label, 22, (x, 13), MUTED)
             self.text(str(value).zfill(5) if label != 'WAVE' else str(value).zfill(2), 34, (x, 34), CYAN)
-        self.text('P: Pause / R: Restart', 22, (770, 65), MUTED)
+        self.text("V: Shake " + ("ON" if game.shake else "OFF"), 22, (770, 10), MUTED)
+        self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
+        self.text('P: Pause / R: Restart', 22, (770, 58), MUTED)
 
     def overlay(self, title, subtitle, hint, extra=''):
         shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -52,24 +60,78 @@ class Renderer:
         pg.draw.rect(self.screen, (22, 70, 97), button, border_radius=8)
         pg.draw.rect(self.screen, CYAN, button, 1, border_radius=8)
         self.text(hint, 28, button.center, WHITE, True)
-        self.text('WASD / Arrows  •  SPACE: Fire  •  P: Pause', 22, (WIDTH//2, 465), MUTED, True)
+        self.text('WASD / Arrows   |   SPACE: Fire   |   M: Sound   |   V: Shake', 22, (WIDTH//2, 465), MUTED, True)
+
+    def damage_feedback(self, game):
+        strength = game.effects.damage / .24
+        if strength <= 0:
+            return
+        if game.shake and game.state == State.PLAYING:
+            angle = game.effects.age * 99
+            dx = round(5 * strength * math.sin(angle))
+            dy = round(4 * strength * math.cos(angle * 1.3))
+            self.screen.scroll(dx, dy)
+            if dx:
+                self.screen.fill(BG, (0 if dx > 0 else WIDTH+dx, 0, abs(dx), HEIGHT))
+            if dy:
+                self.screen.fill(BG, (0, 0 if dy > 0 else HEIGHT+dy, WIDTH, abs(dy)))
+        pg.draw.rect(self.screen, RED, (0, PLAY_TOP, WIDTH, HEIGHT-PLAY_TOP),
+                     1 + int(5 * strength))
 
     def draw(self, game):
         self.background(game)
         if game.state == State.MENU:
             self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
+            for bullet in game.bullets:
+                x, y = bullet.rect.midbottom
+                pg.draw.line(self.screen, (25, 92, 152), (x, y), (x, y+23), 2)
+                pg.draw.line(self.screen, CYAN, (x, y), (x, y+10), 3)
             game.bullets.draw(self.screen)
             for enemy in game.enemy_manager.enemies:
                 enemy.draw(self.screen)
-            game.player.draw(self.screen)
-            for pos, _, life in game.effects.particles:
-                pg.draw.circle(self.screen, ORANGE, (int(pos.x), int(pos.y)), max(1, int(life * 9)))
+            ship = game.player
+            x, y = ship.rect.midbottom
+            if ship.invulnerable <= 0 or int(ship.invulnerable * 16) % 2 == 0:
+                length = 12 + int(5 * math.sin(game.effects.age * 44))
+                pg.draw.polygon(self.screen, (42, 152, 250),
+                                [(x-7, y-12), (x+7, y-12), (x, y+length)])
+                pg.draw.polygon(self.screen, CYAN, [(x-4, y-6), (x+4, y-6), (x, y+length//2)])
+            ship.draw(self.screen)
+            if game.effects.muzzle:
+                y = ship.rect.top
+                radius = int(175 * game.effects.muzzle)
+                pg.draw.line(self.screen, CYAN, (x-radius, y), (x+radius, y), 3)
+                pg.draw.circle(self.screen, WHITE, (x, y), radius//2)
+            for pos, age, _ in game.effects.bursts:
+                if age < .3:
+                    self.glow.set_alpha(round(255 * (1 - age / .3)))
+                    self.screen.blit(self.glow, self.glow.get_rect(center=pos))
+            for spark in game.effects.particles:
+                ratio = spark.life / spark.duration
+                color = tuple(int(c * ratio) for c in spark.color)
+                tail = spark.pos - spark.velocity * .055
+                pg.draw.line(self.screen, color, spark.pos, tail, 1 + int(ratio * 2))
+            for (x, y), age, points in game.effects.bursts:
+                if age < .22:
+                    t = age / .22
+                    color = tuple(int(c * (1 - t)) for c in ORANGE)
+                    pg.draw.circle(self.screen, color, (int(x), int(y)),
+                                   int(6 + 46 * (2*t - t*t)), max(1, int(5 - 5*t)))
+                if points:
+                    tint = tuple(int(c * min(1, (.6-age)*5)) for c in WHITE)
+                    self.text(f"+{points}", 22, (int(x), int(y-12-age*62)), tint, True)
+            self.damage_feedback(game)
             self.hud(game)
             if game.state == State.PLAYING and game.enemy_manager.remaining == 0 and not game.enemy_manager.enemies:
-                self.text('WAVE CLEARED', 44, (WIDTH//2, HEIGHT//2), CYAN, True)
+                progress = min(1, game.enemy_manager.intermission / .32)
+                lift = round(32 * (1-progress)**3)
+                self.text("WAVE CLEARED", 44, (WIDTH//2, HEIGHT//2+lift), CYAN, True)
+                reach = int(120 * progress)
+                pg.draw.line(self.screen, CYAN, (WIDTH//2-reach, HEIGHT//2+32),
+                             (WIDTH//2+reach, HEIGHT//2+32), 2)
             elif game.state == State.PAUSED:
-                self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart')
+                self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart   |   M: Sound   |   V: Shake')
             elif game.state == State.GAME_OVER:
                 self.overlay('GAME OVER', f'Score: {game.score.score}   |   Wave: {game.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {game.score.highscore}' + (' (save failed)' if game.score.save_error else ''))
         pg.display.flip()
