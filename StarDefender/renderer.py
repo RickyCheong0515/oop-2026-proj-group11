@@ -88,7 +88,7 @@ class Renderer:
     def draw(self, game):
         self.background(game)
         if game.state == State.MENU:
-            self.overlay('STAR DEFENDER', 'Survive the incoming fleet.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
+            self.overlay('STAR DEFENDER', 'Collect drops to upgrade your ship.', 'ENTER  /  START', f'{"Session" if game.score.web else "Local"} best: {game.score.highscore}')
         else:
             for item in game.drops.items:
                 radius = 21 + round(2 * math.sin(game.effects.age * 6))
@@ -154,6 +154,11 @@ class Renderer:
                              (WIDTH//2+reach, HEIGHT//2+32), 2)
             elif game.state == State.PAUSED:
                 self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart   |   M: Sound   |   V: Shake')
+                for i, (kind, color) in enumerate(COLORS.items()):
+                    x = 260 + i * 148
+                    self.text(kind, 22, (x, 552), color, True)
+                    self.text("+30 HP" if kind == "REPAIR" else ("6s" if kind == "SHIELD" else "12s"),
+                              22, (x, 576), WHITE, True)
             elif game.state == State.GAME_OVER:
                 self.overlay('GAME OVER', f'Score: {game.score.score}   |   Wave: {game.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {game.score.highscore}' + (' (save failed)' if game.score.save_error else ''))
         pg.display.flip()
