@@ -3,7 +3,7 @@ import math
 import pygame as pg
 from barrage import aimed, fan, ring
 from entities import Enemy
-from settings import PLAY_TOP, WIDTH, WHITE, ORANGE
+from settings import PLAY_TOP, WIDTH, HEIGHT, WHITE
 
 
 class Gunner(Enemy):
@@ -31,14 +31,14 @@ class Gunner(Enemy):
         return [aimed(self.rect.midbottom, target, 195)]
 
     def attack(self, field, target):
-        if self.reload <= 0 and self.rect.bottom < 510:
+        if self.reload <= 0 and self.rect.bottom < HEIGHT - 130:
             field.emit(self.rect.midbottom, self.pattern(target))
             self.reload += self.interval
             self.volley += 1
 
     def draw(self, screen):
         super().draw(screen)
-        if self.reload <= .32 and self.rect.bottom < 510:
+        if self.reload <= .32 and self.rect.bottom < HEIGHT - 130:
             pg.draw.circle(screen, WHITE, self.rect.midbottom, 6, 2)
 
 
@@ -133,6 +133,12 @@ class PhantomHunter(Flagship):
     name = "PHANTOM HUNTER"
     accent = (187, 127, 255)
 
+    def paint(self):
+        super().paint()
+        for x in (23, 135):
+            pg.draw.polygon(self.image, self.accent, [(x-6, 9), (x, 86), (x+6, 9)], 3)
+            pg.draw.line(self.image, WHITE, (x, 32), (x, 62), 2)
+
     def pattern(self, target):
         axis = aimed(self.rect.midbottom, target, 210)
         return fan(axis, 3 if self.phase == 1 else 5, 16)
@@ -142,6 +148,13 @@ class VoidDestroyer(Flagship):
     name = "VOID DESTROYER"
     accent = (86, 233, 207)
 
+    def paint(self):
+        super().paint()
+        for x in (23, 135):
+            pg.draw.circle(self.image, (10, 33, 50), (x, 36), 22)
+            for radius in (21, 13, 6):
+                pg.draw.circle(self.image, self.accent, (x, 36), radius, 2)
+
     def pattern(self, target):
         return ring(155, 16 if self.phase == 1 else 24, self.volley*11)
 
@@ -149,6 +162,14 @@ class VoidDestroyer(Flagship):
 class StellarOverlord(Flagship):
     name = "STELLAR OVERLORD"
     accent = (255, 88, 134)
+
+    def paint(self):
+        super().paint()
+        for x in (16, 142):
+            pg.draw.polygon(self.image, self.accent, [(x, 0), (x+15, 35), (x, 85), (x-15, 35)])
+            pg.draw.polygon(self.image, (75, 19, 64), [(x, 8), (x+11, 35), (x, 72), (x-11, 35)])
+            pg.draw.circle(self.image, WHITE, (x, 35), 5)
+        pg.draw.circle(self.image, self.accent, (79, 43), 25, 2)
 
     def pattern(self, target):
         shots = ring(150, 14, self.volley*17)
