@@ -46,7 +46,7 @@ class Game:
         self.bullets.empty()
         self.enemy_manager = EnemyManager()
         self.score.reset_round()
-        self.effects.particles.clear()
+        self.effects.reset()
         self.state = State.PLAYING
         self.audio.play("wave")
 
