@@ -63,6 +63,7 @@ html body #canvas {
     <button id="sd-sound" aria-label="Toggle sound">SFX</button>
     <button id="sd-shake" aria-label="Toggle shake">Shake</button>
     <button id="sd-auto" aria-pressed="false">Auto</button>
+    <button id="sd-full" aria-label="Toggle fullscreen">Full</button>
   </div>
   <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
   <button id="sd-fire">FIRE</button>
@@ -71,6 +72,7 @@ html body #canvas {
 (() => {
   const el = id => document.getElementById("sd-" + id);
   let move = 0, commands = 0, stick = null, trigger = null, auto = false, state = "";
+  el("tools").addEventListener("click", e => e.target.blur());
   const touchMode = () => document.documentElement.classList.add("sd-touch");
   if (navigator.maxTouchPoints || matchMedia("(pointer: coarse)").matches) touchMode();
   addEventListener("pointerdown", e => { if (e.pointerType === "touch") touchMode(); });
@@ -121,6 +123,32 @@ html body #canvas {
     auto = !auto;
     el("auto").setAttribute("aria-pressed", String(auto));
   };
+  const full = el("full");
+  const root = document.documentElement;
+  function syncFull() {
+    full.textContent = document.fullscreenElement || document.webkitFullscreenElement ? "Exit" : "Full";
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement)
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else
+        await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } catch {
+      full.textContent = "N/A";
+      full.title = "Fullscreen unavailable here";
+    }
+  }
+  full.hidden = !(root.requestFullscreen || root.webkitRequestFullscreen);
+  full.onclick = toggleFull;
+  for (const type of ["fullscreenchange", "webkitfullscreenchange"])
+    document.addEventListener(type, syncFull);
+  window.addEventListener("keydown", e => {
+    if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !full.hidden) {
+      e.preventDefault();
+      toggleFull();
+    }
+  }, true);
   function reset() {
     release(stick);
     release(trigger);
