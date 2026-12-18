@@ -19,3 +19,16 @@ class RulesTests(unittest.TestCase):
             self.assertGreater(delays[1], delays[2])
         self.assertAlmostEqual(delays[0], .42)
         self.assertAlmostEqual(delays[2], .30)
+
+    def test_all_ship_classes_scale_motion(self):
+        from random import Random
+        for wave, index in ((1, 0), (1, 1), (2, 1), (3, 3), (5, 0)):
+            for level in Difficulty:
+                manager = EnemyManager(Random(index), level)
+                manager.wave, manager.spawned = wave, index
+                manager.update(.75)
+                ship = next(iter(manager.enemies))
+                y = ship.position.y
+                ship.update(.1)
+                pace = .85 if wave in (2, 3) else 1
+                self.assertAlmostEqual(ship.position.y - y, ship.speed * .1 * pace * level.speed)
