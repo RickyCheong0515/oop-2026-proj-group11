@@ -1,6 +1,6 @@
 """Coordinate input, simulation and presentation."""
 from states import State
-from navigation import buttons
+from navigation import buttons, OPTIONS
 from timing import FixedStep
 import asyncio
 import sys
@@ -43,6 +43,7 @@ class Game:
         self.difficulty = Difficulty.EASY
         self.previous = State.MENU
         self.page = 0
+        self.option = 0
         self.running = True
         self.effects = Effects()
         self.audio = SoundBank()
@@ -119,6 +120,18 @@ class Game:
             self.page = 0
             return
         if self.state in (State.HELP, State.SETTINGS):
+            if self.state == State.SETTINGS:
+                if key in (pg.K_UP, pg.K_DOWN):
+                    delta = 1 if key == pg.K_DOWN else -1
+                    self.option = (self.option + delta) % len(OPTIONS)
+                    return
+                if key == pg.K_RETURN:
+                    key = OPTIONS[self.option][1]
+                elif key != pg.K_ESCAPE and key not in (pg.K_l, pg.K_m, pg.K_v, pg.K_b):
+                    return
+                for index, (_, shortcut) in enumerate(OPTIONS):
+                    if key == shortcut:
+                        self.option = index
             if key in (pg.K_ESCAPE, pg.K_RETURN):
                 self.state = self.previous
                 return
