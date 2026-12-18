@@ -73,3 +73,24 @@ class BalanceTests(unittest.TestCase):
                 boss.attack(Barrage(), (480, 565))
                 self.assertGreaterEqual(boss.reload, minimum)
                 boss.take_damage(boss.max_hp // 2)
+
+    def test_letting_a_whole_wave_pass_still_advances(self):
+        from random import Random
+        from controls import Keyboard
+        manager = EnemyManager(Random(19))
+        collisions = CollisionManager()
+        player, shots, score = Player(), pg.sprite.Group(), ScoreManager()
+        player.position.x = 25
+        player.update(0, Keyboard())
+        for _ in range(120 * 25):
+            manager.update(1/120)
+            # Keep the escape lane clear of the stationary player.
+            for enemy in manager.enemies:
+                enemy.position.x = 480
+                enemy.sync_rect()
+            events = collisions.resolve(player, shots, manager.enemies, score)
+            self.assertFalse(events)
+            if manager.wave == 2:
+                break
+        self.assertEqual(manager.wave, 2)
+        self.assertEqual((player.hp, score.score), (100, 0))
