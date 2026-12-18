@@ -10,7 +10,7 @@ LEVEL_COLORS = {Difficulty.EASY: (103, 238, 179), Difficulty.NORMAL: CYAN, Diffi
 
 
 def level_rect(index):
-    return pg.Rect(176 + index*207, 265, 194, 84)
+    return pg.Rect(176 + index*207, 257, 194, 100)
 
 
 class Renderer:
@@ -78,9 +78,10 @@ class Renderer:
             pg.draw.rect(self.screen, color, box, 3 if selected else 1, border_radius=9)
             label = f"{i+1}  {level.name}"
             self.text(label, 24, (box.centerx, box.y+18), color, True)
-            self.text(f"Speed {level.speed:.2f}x", 22, (box.centerx, box.y+42), WHITE, True)
+            self.text(f"Speed {level.speed:.2f}x", 22, (box.centerx, box.y+40), WHITE, True)
+            self.text(f"Spawn {level.spawn_rate:.2f}x", 22, (box.centerx, box.y+61), WHITE, True)
             leak = f"-{level.escape_damage} HP" if level.escape_damage else "safe"
-            self.text(f"Escape: {leak}", 22, (box.centerx, box.y+64), color, True)
+            self.text(f"Escape: {leak}", 22, (box.centerx, box.y+82), color, True)
 
     def overlay(self, title, subtitle, hint, extra=''):
         shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -130,7 +131,8 @@ class Renderer:
         if game.state == State.MENU:
             self.overlay("STAR DEFENDER", "", "ENTER  /  START")
             self.difficulty_cards(game.difficulty)
-            self.text(f"Spawn rate {game.difficulty.spawn_rate:.1f}x   |   Best {game.score.highscore}",
+            record = "Session best" if game.score.web and game.score.save_error else "Best"
+            self.text(f"1 / 2 / 3 or arrows to choose   |   {record} {game.score.highscore}",
                       24, (WIDTH//2, 537), CYAN, True)
         else:
             for item in game.drops.items:
