@@ -19,7 +19,7 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.9')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.9.1')
         self.fullscreen = False
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
