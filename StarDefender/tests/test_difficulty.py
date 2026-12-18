@@ -104,3 +104,31 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(game.state, State.PLAYING)
         self.assertEqual(game.difficulty, Difficulty.HARD)
         self.assertEqual(game.collisions.difficulty, Difficulty.HARD)
+
+    def test_game_over_changes_next_round_only(self):
+        from states import State
+        game = self.game
+        game.start()
+        game.player.take_damage(100)
+        game.update(1/120)
+        self.assertEqual(game.state, State.GAME_OVER)
+        game.action(pg.K_3)
+        game.draw()
+        self.assertIs(game.enemy_manager.difficulty, Difficulty.EASY)
+        game.action(pg.K_RETURN)
+        self.assertIs(game.enemy_manager.difficulty, Difficulty.HARD)
+        self.assertIs(game.collisions.difficulty, Difficulty.HARD)
+        self.assertEqual(game.player.hp, 100)
+
+    def test_run_from_selection_to_first_escape(self):
+        from settings import HEIGHT
+        from states import State
+        for key, hp in ((pg.K_1, 100), (pg.K_2, 95), (pg.K_3, 90)):
+            game = self.game
+            game.state = State.MENU
+            game.action(key)
+            game.action(pg.K_RETURN)
+            game.enemy_manager.enemies.add(BasicEnemy((100, HEIGHT+30)))
+            game.advance(10)
+            self.assertEqual(game.player.hp, hp)
+            self.assertEqual(game.score.score, 0)
