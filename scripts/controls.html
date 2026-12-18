@@ -75,10 +75,10 @@ html body #canvas {
   <div id="sd-load" role="status">星際守衛載入中 / Loading Star Defender</div>
   <div id="sd-stats"><span id="sd-hull"></span><span id="sd-wave"></span><span id="sd-score"></span></div>
   <div id="sd-tools">
-    <button id="sd-easy" aria-pressed="true">Easy</button>
-    <button id="sd-normal" aria-pressed="false">Normal</button>
-    <button id="sd-hard" aria-pressed="false">Hard</button>
-    <button id="sd-play">Start</button>
+    <button id="sd-easy" aria-pressed="true">簡單</button>
+    <button id="sd-normal" aria-pressed="false">普通</button>
+    <button id="sd-hard" aria-pressed="false">困難</button>
+    <button id="sd-play">開始</button>
     <button id="sd-retry" hidden>Retry</button>
     <button id="sd-sound" hidden aria-label="Toggle sound">SFX</button>
     <button id="sd-shake" hidden aria-label="Toggle shake">Shake</button>
@@ -90,10 +90,10 @@ html body #canvas {
     <button hidden id="sd-next">下一頁</button>
     <button hidden id="sd-back">返回</button>
     <button hidden id="sd-home">主選單</button>
-    <button id="sd-full" aria-label="Toggle fullscreen">Full</button>
+    <button hidden id="sd-full" aria-label="Toggle fullscreen">Full</button>
   </div>
-  <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
-  <button id="sd-fire">FIRE</button>
+  <div hidden id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
+  <button hidden id="sd-fire">FIRE</button>
 </div>
 <script>
 (() => {
@@ -205,7 +205,7 @@ html body #canvas {
       full.title = "Fullscreen unavailable here";
     }
   }
-  full.hidden = !(root.requestFullscreen || root.webkitRequestFullscreen);
+  full.hidden = true;
   full.onclick = toggleFull;
   for (const type of ["fullscreenchange", "webkitfullscreenchange"])
     document.addEventListener(type, syncFull);
