@@ -1,5 +1,6 @@
 """Coordinate input, simulation and presentation."""
 from states import State
+from navigation import buttons
 from timing import FixedStep
 import asyncio
 import sys
@@ -21,7 +22,7 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.9.2')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.9.3')
         self.fullscreen = False
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
@@ -40,6 +41,8 @@ class Game:
         self.score = self.records.levels[Difficulty.EASY]
         self.state = State.MENU
         self.difficulty = Difficulty.EASY
+        self.previous = State.MENU
+        self.page = 0
         self.running = True
         self.effects = Effects()
         self.audio = SoundBank()
@@ -94,20 +97,39 @@ class Game:
                 and not getattr(event, "repeat", False)):
             self.toggle_display()
             return
-        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and self.state == State.MENU:
-            for index, level in enumerate(Difficulty):
-                if level_rect(index).collidepoint(event.pos):
-                    self.difficulty = level
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            if self.state == State.MENU:
+                for index, level in enumerate(Difficulty):
+                    if level_rect(index).collidepoint(event.pos):
+                        self.difficulty = level
+                        return
+            for rect, action in buttons(self.state):
+                if rect.collidepoint(event.pos):
+                    self.action(action)
                     return
-            if pg.Rect(280, 365, 400, 58).collidepoint(event.pos):
-                self.start()
-                return
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
         self.action(key)
 
     def action(self, key):
+        if self.state in (State.MENU, State.PAUSED) and key in (pg.K_h, pg.K_o):
+            self.previous = self.state
+            self.state = State.HELP if key == pg.K_h else State.SETTINGS
+            self.page = 0
+            return
+        if self.state in (State.HELP, State.SETTINGS):
+            if key in (pg.K_ESCAPE, pg.K_RETURN):
+                self.state = self.previous
+                return
+            if self.state == State.HELP:
+                if key in (pg.K_LEFT, pg.K_RIGHT):
+                    self.page = (self.page + (1 if key == pg.K_RIGHT else -1)) % 3
+                return
+        if self.state == State.PAUSED and key == pg.K_q:
+            self.score.save()
+            self.state = State.MENU
+            return
         if self.state in (State.MENU, State.GAME_OVER):
             levels = tuple(Difficulty)
             if key in (pg.K_1, pg.K_2, pg.K_3):
@@ -149,7 +171,7 @@ class Game:
             self.audio.stop()
 
     def update(self, dt, keys=None):
-        if self.state != State.PAUSED:
+        if self.state not in (State.PAUSED, State.HELP, State.SETTINGS):
             self.effects.scroll(dt)
         if self.state == State.GAME_OVER:
             self.effects.update([], dt)

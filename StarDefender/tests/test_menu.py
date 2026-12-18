@@ -47,3 +47,28 @@ class PreferenceTests(unittest.TestCase):
             prefs.path.write_text('{"auto":"no","sound":false}')
             self.assertFalse(Preferences(path).values["auto"])
             self.assertFalse(Preferences(path).values["sound"])
+
+
+class MenuFlowTests(unittest.TestCase):
+    def setUp(self):
+        from game import Game
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(pg.quit)
+        self.game = Game(Path(folder.name) / "highscore.json")
+
+    def test_pause_help_back_keeps_round(self):
+        from states import State
+        game = self.game
+        game.start()
+        game.action(pg.K_p)
+        timer = game.enemy_manager.spawn_timer
+        game.action(pg.K_h)
+        game.action(pg.K_LEFT)
+        self.assertEqual(game.page, 2)
+        game.advance(200)
+        self.assertEqual(game.enemy_manager.spawn_timer, timer)
+        game.action(pg.K_ESCAPE)
+        self.assertEqual(game.state, State.PAUSED)
+        game.action(pg.K_q)
+        self.assertEqual(game.state, State.MENU)
