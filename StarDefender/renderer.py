@@ -132,7 +132,7 @@ class Renderer:
             self.overlay("STAR DEFENDER", "", "ENTER  /  START")
             self.difficulty_cards(game.difficulty)
             record = "Session best" if game.score.web and game.score.save_error else "Best"
-            self.text(f"1 / 2 / 3 or arrows to choose   |   {record} {game.score.highscore}",
+            self.text(f"1 / 2 / 3 or arrows to choose   |   {record} {game.records.levels[game.difficulty].highscore}",
                       24, (WIDTH//2, 537), CYAN, True)
         else:
             for item in game.drops.items:

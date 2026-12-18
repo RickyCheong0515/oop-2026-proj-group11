@@ -11,3 +11,5 @@ data/*.tmp
 *.exp
 *.egg-info/
 native/build/
+data/highscore-*.json
+data/preferences.json
