@@ -1,4 +1,6 @@
 import math
+from pathlib import Path
+import panels
 import pygame as pg
 from states import State
 from difficulty import Difficulty
@@ -10,12 +12,14 @@ LEVEL_COLORS = {Difficulty.EASY: (103, 238, 179), Difficulty.NORMAL: CYAN, Diffi
 
 
 def level_rect(index):
-    return pg.Rect(176 + index*207, 257, 194, 100)
+    return pg.Rect(149 + index*225, 201, 212, 143)
 
 
 class Renderer:
     def __init__(self, screen):
         self.screen = screen
+        self.tc = {}
+        self.font_path = str(Path(__file__).with_name("ui.ttf"))
         self.glow = pg.Surface((96, 96), pg.SRCALPHA)
         for radius in range(48, 0, -1):
             intensity = (1 - radius / 48) ** 2
@@ -23,7 +27,14 @@ class Renderer:
         self.fonts = {size: pg.font.Font(None, size) for size in (22, 24, 28, 34, 44, 72)}
 
     def text(self, text, size, pos, color=WHITE, center=False):
-        img = self.fonts[size].render(text, True, color)
+        if not text:
+            return
+        font = self.fonts[size]
+        if not text.isascii():
+            if size not in self.tc:
+                self.tc[size] = pg.font.Font(self.font_path, round(size * .77))
+            font = self.tc[size]
+        img = font.render(text, True, color)
         self.screen.blit(img, img.get_rect(center=pos) if center else pos)
 
     def background(self, game):
@@ -69,19 +80,22 @@ class Renderer:
         self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
         self.text('P: Pause / R: Restart', 22, (770, 58), MUTED)
 
-    def difficulty_cards(self, chosen):
+    def difficulty_cards(self, game):
         for i, level in enumerate(Difficulty):
             box = level_rect(i)
-            selected = level is chosen
+            selected = level is game.difficulty
             color = LEVEL_COLORS[level] if selected else MUTED
-            pg.draw.rect(self.screen, (28, 56, 77) if selected else BG, box, border_radius=9)
-            pg.draw.rect(self.screen, color, box, 3 if selected else 1, border_radius=9)
-            label = f"{i+1}  {level.name}"
-            self.text(label, 24, (box.centerx, box.y+18), color, True)
-            self.text(f"Speed {level.speed:.2f}x", 22, (box.centerx, box.y+40), WHITE, True)
-            self.text(f"Spawn {level.spawn_rate:.2f}x", 22, (box.centerx, box.y+61), WHITE, True)
-            leak = f"-{level.escape_damage} HP" if level.escape_damage else "safe"
-            self.text(f"Escape: {leak}", 22, (box.centerx, box.y+82), color, True)
+            panels.button(self, box, "", selected)
+            loss = level.escape_damage
+            lines = ((panels.NAMES[level.name], f"移速 {level.speed:.2f}x", f"出怪 {level.spawn_rate:.2f}x",
+                      f"漏怪扣 {loss} HP" if loss else "漏怪不扣血", "最高分")
+                     if game.zh else (level.name, f"Speed {level.speed:.2f}x", f"Spawn {level.spawn_rate:.2f}x",
+                                      f"Escape -{loss} HP" if loss else "Safe escape", "Best"))
+            for j, label in enumerate(lines):
+                if j == 4:
+                    label += f"  {game.records.levels[level].highscore}"
+                self.text(label, 24 if not j else 22, (box.centerx, box.y+22+j*25),
+                          color if j in (0, 4) else WHITE, True)
 
     def overlay(self, title, subtitle, hint, extra=''):
         shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -129,11 +143,9 @@ class Renderer:
     def draw(self, game):
         self.background(game)
         if game.state == State.MENU:
-            self.overlay("STAR DEFENDER", "", "ENTER  /  START")
-            self.difficulty_cards(game.difficulty)
-            record = "Session best" if game.score.web and game.score.save_error else "Best"
-            self.text(f"1 / 2 / 3 or arrows to choose   |   {record} {game.records.levels[game.difficulty].highscore}",
-                      24, (WIDTH//2, 537), CYAN, True)
+            panels.home(self, game)
+        elif game.state == State.SETTINGS:
+            panels.settings(self, game)
         else:
             for item in game.drops.items:
                 radius = 21 + round(2 * math.sin(game.effects.age * 6))

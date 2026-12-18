@@ -92,6 +92,8 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp) / APP.name
         stage.mkdir()
+        for name in ("ui.ttf", "OFL.txt"):
+            shutil.copy2(APP / name, stage)
         for module in APP.glob("*.py"):
             shutil.copy2(module, stage)
         subprocess.run([
