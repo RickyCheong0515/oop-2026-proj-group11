@@ -1,0 +1,7 @@
+Star Defender | Windows x64
+Python runtime: see PYTHON-LICENSE.txt
+Pygame 2.6.1 (LGPL, see LGPL.txt) is distributed as a separate library.
+Source and build instructions: https://github.com/pygame/pygame/tree/2.6.1
+UI font subset: see OFL.txt
+Optional native module built with pybind11: https://github.com/pybind/pybind11
+Project source: https://github.com/RickyCheong0515/oop-2026-proj-group11
