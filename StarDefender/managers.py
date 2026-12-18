@@ -8,6 +8,7 @@ from typing import NamedTuple
 import pygame as pg
 from entities import BasicEnemy, FastEnemy
 from settings import WIDTH, HEIGHT
+from difficulty import Difficulty
 
 
 class EnemyFactory:
@@ -27,7 +28,8 @@ class EnemyFactory:
 
 
 class EnemyManager:
-    def __init__(self, rng=None):
+    def __init__(self, rng=None, difficulty=Difficulty.EASY):
+        self.difficulty = difficulty
         self.factory = EnemyFactory(rng or random.Random())
         self.enemies = pg.sprite.Group()
         self.field = Barrage()
@@ -55,7 +57,7 @@ class EnemyManager:
                 self.enemies.add(self.factory.create(self.wave, self.spawned))
                 self.spawned += 1
                 self.remaining -= 1
-                self.spawn_timer = max(0.42, 1.04 - self.wave * 0.045)
+                self.spawn_timer = self.difficulty.interval(self.wave)
         elif not self.enemies:
             self.intermission += dt
             if self.intermission >= 2:
