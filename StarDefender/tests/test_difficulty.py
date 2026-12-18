@@ -82,3 +82,12 @@ class MenuTests(unittest.TestCase):
         game.action(pg.K_r)
         self.assertIs(game.enemy_manager.difficulty, Difficulty.NORMAL)
         self.assertIs(game.collisions.difficulty, Difficulty.NORMAL)
+
+    def test_card_click_and_start(self):
+        from renderer import level_rect
+        game = self.game
+        game.draw()
+        for position in (level_rect(2).center, (480, 394)):
+            game.handle_event(pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=position))
+        self.assertIs(game.collisions.difficulty, Difficulty.HARD)
+        self.assertIs(game.enemy_manager.difficulty, Difficulty.HARD)
