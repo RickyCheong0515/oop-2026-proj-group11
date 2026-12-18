@@ -12,7 +12,7 @@ from difficulty import Difficulty
 from entities import Player
 from managers import CollisionManager, EnemyManager, Impact
 from scores import ScoreManager
-from renderer import Renderer
+from renderer import Renderer, level_rect
 from settings import WIDTH, HEIGHT, FPS
 
 
@@ -87,6 +87,14 @@ class Game:
                 and not getattr(event, "repeat", False)):
             self.toggle_display()
             return
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and self.state == State.MENU:
+            for index, level in enumerate(Difficulty):
+                if level_rect(index).collidepoint(event.pos):
+                    self.difficulty = level
+                    return
+            if pg.Rect(280, 365, 400, 58).collidepoint(event.pos):
+                self.start()
+                return
         key = self.keyboard.handle(event)
         if event.type == pg.WINDOWFOCUSLOST and self.state == State.PLAYING:
             self.state = State.PAUSED
