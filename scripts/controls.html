@@ -1,4 +1,11 @@
 <script>
+window.sdPrefs = raw => {
+    try {
+        const key = "star-defender.settings.v1";
+        if (raw) localStorage.setItem(key, raw);
+        return localStorage.getItem(key) || "{}";
+    } catch { return "unavailable"; }
+};
 window.sdBest = (value, level = "") => {
     try {
         const key = level ? "star-defender.best.v2." + level : "star-defender.best.v1";

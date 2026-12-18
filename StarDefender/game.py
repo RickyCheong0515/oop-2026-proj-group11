@@ -12,6 +12,7 @@ from difficulty import Difficulty
 from entities import Player
 from managers import CollisionManager, EnemyManager, Impact
 from scores import Records
+from preferences import Preferences
 from renderer import Renderer, level_rect
 from settings import WIDTH, HEIGHT, FPS
 
@@ -42,7 +43,11 @@ class Game:
         self.running = True
         self.effects = Effects()
         self.audio = SoundBank()
-        self.shake = True
+        self.prefs = Preferences(self.records.path, self.touch.window if self.touch else None)
+        self.zh = self.prefs.values["zh"]
+        self.shake = self.prefs.values["shake"]
+        self.auto = self.prefs.values["auto"]
+        self.audio.muted = not self.prefs.values["sound"]
         self.player = Player()
         self.drops = Drops()
         self.notice = ""
@@ -110,6 +115,10 @@ class Game:
             elif key in (pg.K_LEFT, pg.K_RIGHT):
                 step = 1 if key == pg.K_RIGHT else -1
                 self.difficulty = levels[(levels.index(self.difficulty) + step) % len(levels)]
+        if key == pg.K_l:
+            self.zh = not self.zh
+        if key == pg.K_b:
+            self.auto = not self.auto
         if key == pg.K_v:
             self.shake = not self.shake
         if key == pg.K_m:
@@ -119,6 +128,8 @@ class Game:
             else:
                 self.audio.load()
                 self.audio.play("wave")
+        if key in (pg.K_b, pg.K_l, pg.K_m, pg.K_v):
+            self.prefs.save(zh=self.zh, sound=not self.audio.muted, shake=self.shake, auto=self.auto)
         if key == pg.K_SPACE and self.state == State.PLAYING:
             self.pending_fire = True
         if key in (pg.K_ESCAPE, pg.K_p):
@@ -153,7 +164,7 @@ class Game:
             self.notice = "  /  ".join(collected)
             self.notice_time = 1.1
             self.audio.play("pickup")
-        if self.pending_fire or keys[pg.K_SPACE]:
+        if self.auto or self.pending_fire or keys[pg.K_SPACE]:
             self.pending_fire = False
             volley = self.player.shoot()
             if volley:

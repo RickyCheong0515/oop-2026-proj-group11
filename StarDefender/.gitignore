@@ -13,3 +13,4 @@ data/*.tmp
 native/build/
 data/highscore-*.json
 data/preferences.json
+data/highscore-preferences.json

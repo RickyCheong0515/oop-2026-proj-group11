@@ -34,3 +34,16 @@ class RecordTests(unittest.TestCase):
         again = Records(window=web)
         self.assertEqual(again.legacy, 450)
         self.assertEqual([s.highscore for s in again.levels.values()], [0, 0, 75])
+
+
+class PreferenceTests(unittest.TestCase):
+    def test_reload_and_invalid_types(self):
+        from preferences import Preferences
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "save.json"
+            prefs = Preferences(path)
+            prefs.save(zh=False, auto=True)
+            self.assertTrue(Preferences(path).values["auto"])
+            prefs.path.write_text('{"auto":"no","sound":false}')
+            self.assertFalse(Preferences(path).values["auto"])
+            self.assertFalse(Preferences(path).values["sound"])
