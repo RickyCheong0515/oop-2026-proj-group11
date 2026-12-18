@@ -72,3 +72,30 @@ class MenuFlowTests(unittest.TestCase):
         self.assertEqual(game.state, State.PAUSED)
         game.action(pg.K_q)
         self.assertEqual(game.state, State.MENU)
+
+    def test_settings_and_records_survive_relaunch(self):
+        from game import Game
+        game = self.game
+        game.action(pg.K_o)
+        for key in (pg.K_l, pg.K_m, pg.K_v, pg.K_b, pg.K_ESCAPE):
+            game.action(key)
+        for key, points in ((pg.K_1, 220), (pg.K_2, 400), (pg.K_3, 170)):
+            game.action(key)
+            game.start()
+            game.score.add(points)
+            game.action(pg.K_p)
+            game.action(pg.K_q)
+        loaded = Game(game.records.path)
+        self.assertEqual([m.highscore for m in loaded.records.levels.values()], [220, 400, 170])
+        self.assertEqual((loaded.zh, loaded.audio.muted, loaded.shake, loaded.auto),
+                         (False, True, False, True))
+
+    def test_render_every_panel_in_both_languages(self):
+        from states import State
+        for zh in (True, False):
+            self.game.zh = zh
+            for state in State:
+                self.game.state = state
+                for page in range(3 if state == State.HELP else 1):
+                    self.game.page = page
+                    self.game.draw()
