@@ -27,6 +27,8 @@ class Renderer:
         self.fonts = {size: pg.font.Font(None, size) for size in (22, 24, 28, 34, 44, 72)}
 
     def text(self, text, size, pos, color=WHITE, center=False):
+        if self.zh:
+            text = panels.NAMES.get(text, text)
         if not text:
             return
         font = self.fonts[size]
@@ -71,10 +73,11 @@ class Renderer:
         self.text("V: Shake " + ("ON" if game.shake else "OFF"), 22, (770, 10), MUTED)
         ship = game.player
         name = ship.weapon.name
-        label = name + (f"  {math.ceil(ship.weapon_time)}s" if ship.weapon_time else "")
+        weapon = panels.NAMES[name] if self.zh else name
+        label = weapon + (f"  {math.ceil(ship.weapon_time)}s" if ship.weapon_time else "")
         self.text(label, 22, (265, 61), COLORS.get(name, MUTED))
         if ship.shield:
-            self.text(f"SHIELD  {math.ceil(ship.shield)}s", 22, (475, 61), COLORS["SHIELD"])
+            self.text(("護盾" if self.zh else "SHIELD") + f"  {math.ceil(ship.shield)}s", 22, (475, 61), COLORS["SHIELD"])
         if boss:
             self.text(f"W{game.enemy_manager.wave}  {game.score.score:05}", 22, (619, 61), WHITE)
         self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
@@ -119,7 +122,7 @@ class Renderer:
         color = boss.accent if boss.phase == 1 else RED
         pg.draw.rect(self.screen, (11, 18, 39), (208, 8, 544, 43), border_radius=8)
         self.text(boss.name, 22, (222, 13), color)
-        self.text(f"PHASE {boss.phase}", 22, (495, 13), WHITE)
+        self.text((f"階段 {boss.phase}" if self.zh else f"PHASE {boss.phase}"), 22, (495, 13), WHITE)
         self.text(f"{boss.hp} / {boss.max_hp}", 22, (650, 13), WHITE)
         pg.draw.rect(self.screen, (53, 54, 80), (222, 36, 516, 7))
         pg.draw.rect(self.screen, color, (222, 36, round(516*boss.hp/boss.max_hp), 7))
@@ -141,6 +144,7 @@ class Renderer:
                      1 + int(5 * strength))
 
     def draw(self, game):
+        self.zh = game.zh
         self.background(game)
         if game.state == State.MENU:
             panels.home(self, game)
@@ -201,7 +205,11 @@ class Renderer:
                     tint = tuple(int(c * min(1, (.6-age)*5)) for c in WHITE)
                     self.text(f"+{points}", 22, (int(x), int(y-12-age*62)), tint, True)
             if game.notice_time:
-                self.text(game.notice, 24, (WIDTH//2, PLAY_TOP + 22), WHITE, True)
+                notice = game.notice
+                if self.zh:
+                    for word in ("TRIPLE", "LASER", "SHIELD", "HULL FULL"):
+                        notice = notice.replace(word, panels.NAMES[word])
+                self.text(notice, 24, (WIDTH//2, PLAY_TOP + 22), WHITE, True)
             game.enemy_manager.field.draw(self.screen)
             self.damage_feedback(game)
             self.hud(game)
@@ -214,13 +222,18 @@ class Renderer:
                              (WIDTH//2+reach, HEIGHT//2+32), 2)
             elif game.state == State.PAUSED:
                 self.overlay('PAUSED', 'Take a breath, pilot.', 'P / ESC  /  RESUME', 'R: Restart   |   M: Sound   |   V: Shake')
-                for i, (kind, color) in enumerate(COLORS.items()):
-                    x = 260 + i * 148
-                    self.text(kind, 22, (x, 552), color, True)
-                    self.text("+30 HP" if kind == "REPAIR" else ("6s" if kind == "SHIELD" else "12s"),
-                              22, (x, 576), WHITE, True)
+                labels = ("教學  H", "設定  O", "回主選單  Q") if self.zh else ("Guide  H", "Settings  O", "Menu  Q")
+                for (box, _), label in zip(panels.PAUSE_ACTIONS, labels):
+                    panels.button(self, box, label)
             elif game.state == State.GAME_OVER:
-                self.overlay('GAME OVER', f'Score: {game.score.score}   |   Wave: {game.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {game.score.highscore}' + (' (save failed)' if game.score.save_error else ''))
-                self.text(f"Next: {game.difficulty.name}   |   1 / 2 / 3 to change", 24,
-                          (WIDTH//2, 546), LEVEL_COLORS[game.difficulty], True)
+                result = (f"分數 {game.score.score}    波次 {game.enemy_manager.wave}" if self.zh else
+                          f"Score {game.score.score}    Wave {game.enemy_manager.wave}")
+                best = ("最高分 " if self.zh else "Best ") + str(game.score.highscore)
+                if game.score.save_error:
+                    best += "（儲存失敗）" if self.zh else " (save failed)"
+                self.overlay("GAME OVER", result, "ENTER  /  RETRY", best)
+                panels.button(self, panels.BACK, "主選單  Esc" if self.zh else "Menu  Esc")
+                level = game.difficulty.name
+                next_text = ("下局難度 " + panels.NAMES[level] if self.zh else "Next: " + level)
+                self.text(next_text + "   /   1  2  3", 22, (480, 594), CYAN, True)
         pg.display.flip()

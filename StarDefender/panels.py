@@ -4,7 +4,14 @@ from navigation import START, HOME_ACTIONS, OPTIONS, BACK, PREV, NEXT, PAUSE_ACT
 from settings import WHITE, MUTED, CYAN, ORANGE
 from states import State
 
-NAMES = {"EASY":"簡單", "NORMAL":"普通", "HARD":"困難",
+NAMES = {"Session only":"本局有效", "BOSS DEFEATED":"擊敗首領", "WAVE CLEARED":"波次完成",
+         "P: Pause / R: Restart":"P 暫停 / R 重玩", "PAUSED":"已暫停", "GAME OVER":"遊戲結束",
+         "Take a breath, pilot.":"休息一下，準備再出發。",
+         "P / ESC  /  RESUME":"繼續遊戲   P / Esc", "ENTER  /  RETRY":"重新挑戰   Enter",
+         "R: Restart   |   M: Sound   |   V: Shake":"R 重玩   |   M 音效   |   V 震動",
+         "WASD / Arrows   |   SPACE: Fire   |   F: Fullscreen   |   M: Sound":"WASD  移動    空白鍵  射擊    F  全螢幕",
+         "V: Shake ON":"V  震動 開", "V: Shake OFF":"V  震動 關",
+         "M: Sound ON":"M  音效 開", "M: Sound OFF":"M  音效 關", "M: Sound N/A":"音效無法使用","EASY":"簡單", "NORMAL":"普通", "HARD":"困難",
          "HULL":"機體", "SCORE":"分數", "WAVE":"波次", "BEST":"最高分",
          "TRIPLE":"三連發", "LASER":"雷射", "SHIELD":"護盾",
          "REPAIR":"修復", "STANDARD":"普通砲", "HULL FULL":"生命已滿",
