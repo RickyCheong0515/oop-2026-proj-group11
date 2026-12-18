@@ -68,11 +68,14 @@ html body #canvas {
   <div id="sd-load" role="status">Loading Star Defender &middot; Tap Start to play</div>
   <div id="sd-stats"><span id="sd-hull"></span><span id="sd-wave"></span><span id="sd-score"></span></div>
   <div id="sd-tools">
+    <button id="sd-easy" aria-pressed="true">Easy</button>
+    <button id="sd-normal" aria-pressed="false">Normal</button>
+    <button id="sd-hard" aria-pressed="false">Hard</button>
     <button id="sd-play">Start</button>
     <button id="sd-retry" hidden>Retry</button>
-    <button id="sd-sound" aria-label="Toggle sound">SFX</button>
-    <button id="sd-shake" aria-label="Toggle shake">Shake</button>
-    <button id="sd-auto" aria-pressed="false">Auto</button>
+    <button id="sd-sound" hidden aria-label="Toggle sound">SFX</button>
+    <button id="sd-shake" hidden aria-label="Toggle shake">Shake</button>
+    <button id="sd-auto" hidden aria-pressed="false">Auto</button>
     <button id="sd-full" aria-label="Toggle fullscreen">Full</button>
   </div>
   <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
@@ -215,12 +218,29 @@ html body #canvas {
     el("wave").textContent = "WAVE " + wave;
     el("score").textContent = "SCORE " + score;
   };
-  window.sdRead = next => {
+  const levels = ["easy", "normal", "hard"];
+  let selected = "easy";
+  function highlight(level) {
+    selected = level;
+    for (const id of levels) el(id).setAttribute("aria-pressed", String(id === selected));
+  }
+  levels.forEach((id, index) => {
+    el(id).onclick = () => {
+      commands = (commands & ~(3 << 11)) | ((index + 1) << 11);
+      highlight(id);
+    };
+  });
+  window.sdRead = (next, level) => {
+    if (!(commands & (3 << 11)) && level.toLowerCase() !== selected)
+      highlight(level.toLowerCase());
     if (state !== next) {
       el("load").hidden = true;
       state = next;
       el("play").textContent = ({MENU:"Start", PLAYING:"Pause", PAUSED:"Resume", GAME_OVER:"Replay"})[state];
       el("retry").hidden = state !== "PAUSED";
+      const choosing = state === "MENU" || state === "GAME_OVER";
+      for (const id of levels) el(id).hidden = !choosing;
+      for (const id of ["sound","shake","auto"]) el(id).hidden = choosing;
     }
     const bits = commands | move | ((trigger !== null || auto) ? 16 : 0);
     commands = 0;
