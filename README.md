@@ -6,6 +6,14 @@
 
 ![第十五波，使用雷射與護盾穿越虛空破壞者的環形彈幕](StarDefender/docs/laser.png)
 
+## 五分鐘期末報告
+
+[下載 PowerPoint 簡報](https://github.com/RickyCheong0515/oop-2026-proj-group11/releases/download/v2.0.0/StarDefender-v2.0-Final.pptx) · [下載逐頁講稿](https://github.com/RickyCheong0515/oop-2026-proj-group11/releases/download/v2.0.0/StarDefender-v2.0-script.txt)
+
+簡報共 7 頁，從版本演進、UML 類別圖與武器策略模式，講到 C++ 碰撞效能測試。每頁的講者備忘稿都附有建議時間。第 7 頁可點選播放內嵌的 30 秒遊戲影片，片長已計入五分鐘。
+
+[線上閱讀講稿](StarDefender/docs/presentation/StarDefender-v2.0-script.txt) · [查看簡報原檔](StarDefender/docs/presentation/StarDefender-v2.0-Final.pptx)
+
 ## 開始第一局
 
 按 **1、2、3** 選難度，**Enter** 出擊。用 **WASD 或方向鍵** 移動，**空白鍵** 射擊，**B** 切換自動射擊。按 **H** 在主選單查看教學，**O** 設定，**L** 切換繁中和英文。手機建議橫放，左手控制方向、右手開火。
