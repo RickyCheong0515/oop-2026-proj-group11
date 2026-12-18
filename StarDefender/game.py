@@ -8,6 +8,7 @@ from pickups import Drops
 from soundfx import SoundBank
 import pygame as pg
 from controls import Keyboard
+from difficulty import Difficulty
 from entities import Player
 from managers import CollisionManager, EnemyManager, Impact
 from scores import ScoreManager
@@ -19,7 +20,7 @@ class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.9.1')
+        pg.display.set_caption('STAR DEFENDER | AOOP 1.9.2')
         self.fullscreen = False
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.
@@ -36,6 +37,7 @@ class Game:
         self.renderer = Renderer(self.screen)
         self.score = ScoreManager(score_path)
         self.state = State.MENU
+        self.difficulty = Difficulty.EASY
         self.running = True
         self.effects = Effects()
         self.audio = SoundBank()
@@ -58,7 +60,8 @@ class Game:
         self.notice = ""
         self.notice_time = 0
         self.bullets.empty()
-        self.enemy_manager = EnemyManager()
+        self.enemy_manager = EnemyManager(difficulty=self.difficulty)
+        self.collisions = CollisionManager(difficulty=self.difficulty)
         self.score.reset_round()
         self.effects.reset()
         self.state = State.PLAYING
@@ -90,6 +93,13 @@ class Game:
         self.action(key)
 
     def action(self, key):
+        if self.state in (State.MENU, State.GAME_OVER):
+            levels = tuple(Difficulty)
+            if key in (pg.K_1, pg.K_2, pg.K_3):
+                self.difficulty = levels[key - pg.K_1]
+            elif key in (pg.K_LEFT, pg.K_RIGHT):
+                step = 1 if key == pg.K_RIGHT else -1
+                self.difficulty = levels[(levels.index(self.difficulty) + step) % len(levels)]
         if key == pg.K_v:
             self.shake = not self.shake
         if key == pg.K_m:
