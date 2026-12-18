@@ -1,8 +1,16 @@
 import math
 import pygame as pg
 from states import State
+from difficulty import Difficulty
 from pickups import COLORS
 from settings import WIDTH, HEIGHT, PLAY_TOP, BG, CYAN, WHITE, MUTED, RED, ORANGE
+
+
+LEVEL_COLORS = {Difficulty.EASY: (103, 238, 179), Difficulty.NORMAL: CYAN, Difficulty.HARD: ORANGE}
+
+
+def level_rect(index):
+    return pg.Rect(176 + index*207, 265, 194, 84)
 
 
 class Renderer:
@@ -36,6 +44,8 @@ class Renderer:
         if game.score.web and game.score.save_error:
             self.text("Session only", 22, (100, 56), ORANGE)
         self.text('HULL', 22, (24, 12), MUTED)
+        level = game.enemy_manager.difficulty
+        self.text(level.name, 22, (110, 12), LEVEL_COLORS[level])
         pg.draw.rect(self.screen, (48, 57, 77), (24, 39, 175, 12), border_radius=6)
         if game.player.hp:
             pg.draw.rect(self.screen, CYAN if game.player.hp > 30 else RED, (24, 39, round(175 * game.player.hp / game.player.max_hp), 12), border_radius=6)
@@ -58,6 +68,19 @@ class Renderer:
             self.text(f"W{game.enemy_manager.wave}  {game.score.score:05}", 22, (619, 61), WHITE)
         self.text(f"M: Sound {audio}", 22, (770, 28), CYAN)
         self.text('P: Pause / R: Restart', 22, (770, 58), MUTED)
+
+    def difficulty_cards(self, chosen):
+        for i, level in enumerate(Difficulty):
+            box = level_rect(i)
+            selected = level is chosen
+            color = LEVEL_COLORS[level] if selected else MUTED
+            pg.draw.rect(self.screen, (28, 56, 77) if selected else BG, box, border_radius=9)
+            pg.draw.rect(self.screen, color, box, 3 if selected else 1, border_radius=9)
+            label = f"{i+1}  {level.name}"
+            self.text(label, 24, (box.centerx, box.y+18), color, True)
+            self.text(f"Speed {level.speed:.2f}x", 22, (box.centerx, box.y+42), WHITE, True)
+            leak = f"-{level.escape_damage} HP" if level.escape_damage else "safe"
+            self.text(f"Escape: {leak}", 22, (box.centerx, box.y+64), color, True)
 
     def overlay(self, title, subtitle, hint, extra=''):
         shade = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
@@ -105,7 +128,10 @@ class Renderer:
     def draw(self, game):
         self.background(game)
         if game.state == State.MENU:
-            self.overlay('STAR DEFENDER', 'Dodge ships and red orbs. Escapes cost no HP.', 'ENTER  /  START', f'{"Session" if game.score.web and game.score.save_error else "Local"} best: {game.score.highscore}')
+            self.overlay("STAR DEFENDER", "", "ENTER  /  START")
+            self.difficulty_cards(game.difficulty)
+            self.text(f"Spawn rate {game.difficulty.spawn_rate:.1f}x   |   Best {game.score.highscore}",
+                      24, (WIDTH//2, 537), CYAN, True)
         else:
             for item in game.drops.items:
                 radius = 21 + round(2 * math.sin(game.effects.age * 6))
@@ -179,4 +205,6 @@ class Renderer:
                               22, (x, 576), WHITE, True)
             elif game.state == State.GAME_OVER:
                 self.overlay('GAME OVER', f'Score: {game.score.score}   |   Wave: {game.enemy_manager.wave}', 'ENTER  /  RETRY', f'Best: {game.score.highscore}' + (' (save failed)' if game.score.save_error else ''))
+                self.text(f"Next: {game.difficulty.name}   |   1 / 2 / 3 to change", 24,
+                          (WIDTH//2, 546), LEVEL_COLORS[game.difficulty], True)
         pg.display.flip()
