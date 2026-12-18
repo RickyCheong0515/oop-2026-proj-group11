@@ -16,8 +16,8 @@ class WebInput:
             self.window.sdStats(*values)
             self.last_stats = values
 
-    def poll(self, state, difficulty="EASY"):
-        bits = int(self.window.sdRead(state.name, difficulty))
+    def poll(self, state, difficulty="EASY", flags=0):
+        bits = int(self.window.sdRead(state.name, difficulty, flags))
         self.held = {key for i, key in enumerate(self.directions) if bits & (1 << i)}
         commands = []
         selection = (bits >> 11) & 3
@@ -27,5 +27,9 @@ class WebInput:
             commands.append(pg.K_RETURN if state.name in ("MENU", "GAME_OVER") else pg.K_p)
         for bit, key in ((64, pg.K_r), (128, pg.K_m), (256, pg.K_v)):
             if bits & bit:
+                commands.append(key)
+        for shift, key in enumerate((pg.K_h, pg.K_o, pg.K_l, pg.K_b, pg.K_ESCAPE,
+                                     pg.K_LEFT, pg.K_RIGHT, pg.K_q), 13):
+            if bits & (1 << shift):
                 commands.append(key)
         return commands, bool(bits & 512), bool(bits & 1024)

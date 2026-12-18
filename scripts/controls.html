@@ -72,7 +72,7 @@ html body #canvas {
 }
 </style>
 <div id="sd-ui">
-  <div id="sd-load" role="status">Loading Star Defender &middot; Tap Start to play</div>
+  <div id="sd-load" role="status">星際守衛載入中 / Loading Star Defender</div>
   <div id="sd-stats"><span id="sd-hull"></span><span id="sd-wave"></span><span id="sd-score"></span></div>
   <div id="sd-tools">
     <button id="sd-easy" aria-pressed="true">Easy</button>
@@ -83,6 +83,13 @@ html body #canvas {
     <button id="sd-sound" hidden aria-label="Toggle sound">SFX</button>
     <button id="sd-shake" hidden aria-label="Toggle shake">Shake</button>
     <button id="sd-auto" hidden aria-pressed="false">Auto</button>
+    <button hidden id="sd-guide">教學</button>
+    <button hidden id="sd-options">設定</button>
+    <button hidden id="sd-lang">English</button>
+    <button hidden id="sd-prev">上一頁</button>
+    <button hidden id="sd-next">下一頁</button>
+    <button hidden id="sd-back">返回</button>
+    <button hidden id="sd-home">主選單</button>
     <button id="sd-full" aria-label="Toggle fullscreen">Full</button>
   </div>
   <div id="sd-pad" aria-label="Move"><span id="sd-knob"></span></div>
@@ -127,7 +134,7 @@ html body #canvas {
     active.clear();
   };
   const el = id => document.getElementById("sd-" + id);
-  let move = 0, commands = 0, stick = null, trigger = null, auto = false, state = "";
+  let move = 0, commands = 0, stick = null, trigger = null, zh = true, state = "", lastFlags = -1;
   el("tools").addEventListener("click", e => e.target.blur());
   const touchMode = () => document.documentElement.classList.add("sd-touch");
   if (navigator.maxTouchPoints || matchMedia("(pointer: coarse)").matches) touchMode();
@@ -175,17 +182,17 @@ html body #canvas {
   el("shake").onclick = () => commands |= 256;
   el("play").onclick = () => {
     commands |= 32;
-    if (!state) el("load").textContent = "Starting game...";
+    if (!state) el("load").textContent = "啟動中 / Starting...";
   };
   el("retry").onclick = () => commands |= 64;
-  el("auto").onclick = () => {
-    auto = !auto;
-    el("auto").setAttribute("aria-pressed", String(auto));
-  };
+  ["guide","options","lang","auto","back","prev","next","home"].forEach((id, i) => {
+    el(id).onclick = () => commands |= 1 << (13+i);
+  });
   const full = el("full");
   const root = document.documentElement;
   function syncFull() {
-    full.textContent = document.fullscreenElement || document.webkitFullscreenElement ? "Exit" : "Full";
+    full.textContent = document.fullscreenElement || document.webkitFullscreenElement ? (zh ? "退出" : "Exit") : (zh ? "全螢幕" : "Full");
+    full.setAttribute("aria-label",full.textContent);
   }
   async function toggleFull() {
     try {
@@ -218,12 +225,13 @@ html body #canvas {
   window.addEventListener("pagehide", reset);
   window.addEventListener("resize", () => { release(stick); release(trigger); });
   setTimeout(() => {
-    if (!state) el("load").textContent = "Still loading. Tap Start or check your connection.";
+    if (!state) el("load").textContent = "請點選開始或檢查網路 / Tap Start or check your connection.";
   }, 18000);
   window.sdStats = (hp, wave, score) => {
-    el("hull").textContent = "HP " + hp;
-    el("wave").textContent = "WAVE " + wave;
-    el("score").textContent = "SCORE " + score;
+    lastStats = [hp, wave, score];
+    el("hull").textContent = (zh ? "生命 " : "HP ") + hp;
+    el("wave").textContent = (zh ? "波次 " : "WAVE ") + wave;
+    el("score").textContent = (zh ? "分數 " : "SCORE ") + score;
   };
   const levels = ["easy", "normal", "hard"];
   let selected = "easy";
@@ -237,19 +245,46 @@ html body #canvas {
       highlight(id);
     };
   });
-  window.sdRead = (next, level) => {
+  const layouts = {
+    MENU: "easy normal hard play guide options",
+    PLAYING: "play sound shake auto full",
+    PAUSED: "play retry guide options home",
+    SETTINGS: "lang sound shake auto back",
+    HELP: "prev next back",
+    GAME_OVER: "easy normal hard play back"
+  };
+  let lastStats = [100, 1, 0];
+  window.sdRead = (next, level, flags) => {
     if (!(commands & (3 << 11)) && level.toLowerCase() !== selected)
       highlight(level.toLowerCase());
-    if (state !== next) {
-      el("load").hidden = true;
+    if (state !== next || flags !== lastFlags) {
       state = next;
-      el("play").textContent = ({MENU:"Start", PLAYING:"Pause", PAUSED:"Resume", GAME_OVER:"Replay"})[state];
-      el("retry").hidden = state !== "PAUSED";
-      const choosing = state === "MENU" || state === "GAME_OVER";
-      for (const id of levels) el(id).hidden = !choosing;
-      for (const id of ["sound","shake","auto"]) el(id).hidden = choosing;
+      lastFlags = flags;
+      zh = !!(flags & 1);
+      document.documentElement.lang = zh ? "zh-Hant" : "en";
+      el("load").hidden = true;
+      const names = zh ?
+        ["簡單","普通","困難","重玩","音效","震動","自動","教學","設定","English","上一頁","下一頁","返回","主選單","射擊"] :
+        ["Easy","Normal","Hard","Retry","SFX","Shake","Auto","Guide","Settings","繁中","Prev","Next","Back","Menu","FIRE"];
+      [...levels,"retry","sound","shake","auto","guide","options","lang","prev","next","back","home","fire"]
+        .forEach((id,i) => { el(id).textContent = names[i]; el(id).setAttribute("aria-label",names[i]); });
+      const play = zh ? {MENU:"開始",PLAYING:"暫停",PAUSED:"繼續",GAME_OVER:"重玩"} :
+                        {MENU:"Start",PLAYING:"Pause",PAUSED:"Resume",GAME_OVER:"Replay"};
+      el("play").textContent = play[state] || "";
+      el("tools").dataset.state = state;
+      for (const node of el("tools").children) {
+        node.hidden = !layouts[state].split(" ").includes(node.id.slice(3));
+      }
+      full.hidden ||= !(root.requestFullscreen || root.webkitRequestFullscreen);
+      syncFull();
+      for (const [id, mask] of [["auto",2],["shake",4],["sound",8]])
+        el(id).setAttribute("aria-pressed", String(!!(flags & mask)));
+      pad.hidden = fire.hidden = state !== "PLAYING";
+      el("stats").hidden = state !== "PLAYING";
+      if (pad.hidden) { release(stick); release(trigger); }
+      window.sdStats(...lastStats);
     }
-    const bits = commands | move | ((trigger !== null || auto) ? 16 : 0);
+    const bits = commands | move | (trigger !== null ? 16 : 0);
     commands = 0;
     return bits;
   };
