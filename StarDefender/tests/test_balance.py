@@ -47,3 +47,18 @@ class BalanceTests(unittest.TestCase):
         self.assertGreaterEqual(manager.spawn_timer, .42)
         manager.update(.4)
         self.assertEqual(len(manager.enemies), 1)
+
+    def test_longer_flight_does_not_add_volleys(self):
+        from barrage import Barrage
+        for kind, wave, limit in ((Gunner, 4, 3), (Corsair, 4, 2),
+                                  (Gunner, 19, 2), (Corsair, 19, 2)):
+            enemy = kind((480, -30), wave)
+            field = Barrage()
+            for _ in range(1400):
+                enemy.update(1/120)
+                enemy.attack(field, (480, 565))
+                if enemy.rect.top >= HEIGHT:
+                    break
+            self.assertGreaterEqual(enemy.rect.top, HEIGHT)
+            self.assertGreater(enemy.volley, 0)
+            self.assertLessEqual(enemy.volley, limit)
