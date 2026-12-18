@@ -54,7 +54,9 @@ class EnemyManager:
         if self.remaining > 0:
             self.spawn_timer -= dt
             if self.spawn_timer <= 0:
-                self.enemies.add(self.factory.create(self.wave, self.spawned))
+                ship = self.factory.create(self.wave, self.spawned)
+                ship.motion_rate = self.difficulty.speed
+                self.enemies.add(ship)
                 self.spawned += 1
                 self.remaining -= 1
                 self.spawn_timer = self.difficulty.interval(self.wave)

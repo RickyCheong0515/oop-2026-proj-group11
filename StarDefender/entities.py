@@ -110,6 +110,7 @@ class Enemy(Entity, ABC):
     def __init__(self, position, size, hp, speed, points):
         super().__init__(position, size, hp)
         self.speed = speed
+        self.motion_rate = 1.0
         self.points = points
         self.age = 0
         self.flash = 0
@@ -150,6 +151,7 @@ class BasicEnemy(Enemy):
 
     def update(self, dt, *args):
         self.flash = max(0, self.flash - dt)
+        dt *= self.motion_rate
         self.age += dt
         self.move(0, self.speed * dt)
 
@@ -164,5 +166,6 @@ class FastEnemy(Enemy):
 
     def update(self, dt, *args):
         self.flash = max(0, self.flash - dt)
+        dt *= self.motion_rate
         self.age += dt
         self.move(math.sin(self.age * 4) * 124 * dt, self.speed * dt)

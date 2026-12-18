@@ -22,11 +22,11 @@ class Gunner(Enemy):
 
     def update(self, dt):
         self.flash = max(0, self.flash-dt)
-        travel = dt * ARMED_PACE
+        travel = dt * ARMED_PACE * self.motion_rate
         self.age += travel
         self.move(0, self.speed * travel)
         if self.rect.top >= PLAY_TOP:
-            self.reload -= travel
+            self.reload -= dt * ARMED_PACE
 
     def pattern(self, target):
         return [aimed(self.rect.midbottom, target, 195)]
@@ -59,7 +59,7 @@ class Corsair(Gunner):
 
     def update(self, dt):
         super().update(dt)
-        self.move(125 * math.cos(self.age * 2.4) * dt * ARMED_PACE, 0)
+        self.move(125 * math.cos(self.age * 2.4) * dt * ARMED_PACE * self.motion_rate, 0)
 
     def pattern(self, target):
         return fan(pg.Vector2(0, 178), 3, 23)
@@ -105,9 +105,9 @@ class Flagship(Enemy):
         self.age += dt
         self.flash = max(0, self.flash-dt)
         if self.position.y < self.cruise:
-            self.move(0, min(self.speed*dt, self.cruise-self.position.y))
+            self.move(0, min(self.speed*dt*self.motion_rate, self.cruise-self.position.y))
             return
-        self.flight += dt * (.85 if self.phase == 1 else 1.1)
+        self.flight += dt * self.motion_rate * (.85 if self.phase == 1 else 1.1)
         self.position.x = WIDTH/2 + 290 * math.sin(self.flight * .68)
         self.sync_rect()
         self.reload -= dt
