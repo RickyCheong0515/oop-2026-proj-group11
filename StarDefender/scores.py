@@ -5,17 +5,18 @@ from pathlib import Path
 
 class BrowserScores:
     """Use a per-project key and leave a working in-memory score on failure."""
-    def __init__(self, window):
+    def __init__(self, window, level=None):
+        self.scope = (level.name,) if level else ()
         self.window = window
 
     def read(self):
-        result = str(self.window.sdBest(-1))
+        result = str(self.window.sdBest(-1, *self.scope))
         if result == "unavailable":
             raise OSError("Storage unavailable")
         return max(0, int(result))
 
     def write(self, score):
-        result = str(self.window.sdBest(score))
+        result = str(self.window.sdBest(score, *self.scope))
         if result == "unavailable":
             raise OSError("Storage unavailable")
         return int(result)
@@ -72,3 +73,23 @@ class ScoreManager:
             self.save_error = False
         except OSError:
             self.save_error = True
+
+
+class Records:
+    """Keep pre-1.9.3 data read-only; its difficulty cannot be inferred."""
+    def __init__(self, path=None, window=None):
+        from difficulty import Difficulty
+        if window is None and path is None and sys.platform == "emscripten":
+            import platform
+            window = platform.window
+        legacy = ScoreManager(path, BrowserScores(window) if window is not None else None)
+        self.legacy = legacy.highscore
+        self.path = legacy.path
+        self.levels = {}
+        for level in Difficulty:
+            if window is not None:
+                manager = ScoreManager(browser=BrowserScores(window, level))
+            else:
+                file = self.path.with_name(f"{self.path.stem}-{level.name.lower()}.json")
+                manager = ScoreManager(file)
+            self.levels[level] = manager

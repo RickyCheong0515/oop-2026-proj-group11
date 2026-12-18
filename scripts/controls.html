@@ -1,7 +1,7 @@
 <script>
-window.sdBest = value => {
+window.sdBest = (value, level = "") => {
     try {
-        const key = "star-defender.best.v1";
+        const key = level ? "star-defender.best.v2." + level : "star-defender.best.v1";
         const old = Number(localStorage.getItem(key));
         const best = Number.isSafeInteger(old) && old >= 0 ? old : 0;
         if (value > best) localStorage.setItem(key, String(value));

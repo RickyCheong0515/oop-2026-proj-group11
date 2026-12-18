@@ -11,7 +11,7 @@ from controls import Keyboard
 from difficulty import Difficulty
 from entities import Player
 from managers import CollisionManager, EnemyManager, Impact
-from scores import ScoreManager
+from scores import Records
 from renderer import Renderer, level_rect
 from settings import WIDTH, HEIGHT, FPS
 
@@ -35,7 +35,8 @@ class Game:
         self.clock = pg.time.Clock()
         self.stepper = FixedStep()
         self.renderer = Renderer(self.screen)
-        self.score = ScoreManager(score_path)
+        self.records = Records(score_path)
+        self.score = self.records.levels[Difficulty.EASY]
         self.state = State.MENU
         self.difficulty = Difficulty.EASY
         self.running = True
@@ -62,6 +63,7 @@ class Game:
         self.bullets.empty()
         self.enemy_manager = EnemyManager(difficulty=self.difficulty)
         self.collisions = CollisionManager(difficulty=self.difficulty)
+        self.score = self.records.levels[self.difficulty]
         self.score.reset_round()
         self.effects.reset()
         self.state = State.PLAYING
