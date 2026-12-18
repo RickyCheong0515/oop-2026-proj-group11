@@ -1,157 +1,54 @@
-# OOP 設計與展示說明
+# 從一次射擊看 Star Defender 的架構
 
-## 類別圖
+[完整類別圖](UML.md) · [建置與驗收](BUILD.md) · [碰撞實測](../benchmarks/PERFORMANCE.md)
+
+## 一幀如何執行
 
 ```mermaid
-classDiagram
-    class Entity {
-        <<abstract>>
-        +position
-        +rect
-        -_hp
-        +hp
-        +update(dt)
-        +draw(screen)
-        +take_damage(amount)
-    }
-    class Player {
-        +speed
-        +cooldown
-        +invulnerable
-        +update(dt, keys)
-        +shoot()
-    }
-    class Enemy {
-        <<abstract>>
-        +speed
-        +points
-        +move(dx, dy)
-    }
-    class BasicEnemy {
-        +update(dt)
-    }
-    class FastEnemy {
-        +update(dt)
-    }
-    class Bullet {
-        +damage
-        +update(dt)
-    }
-    class Game {
-        +state
-        +start()
-        +handle_event(event)
-        +update(dt)
-        +draw()
-        +run()
-    }
-    class EnemyManager {
-        +enemies
-        +wave
-        +update(dt)
-    }
-    class CollisionManager {
-        +resolve(player, bullets, enemies, score)
-    }
-    class ScoreManager {
-        +score
-        +highscore
-        +load()
-        +add(points)
-        +save()
-    }
-    Entity <|-- Player
-    Entity <|-- Enemy
-    Enemy <|-- BasicEnemy
-    Enemy <|-- FastEnemy
-    Game *-- Player
-    Game *-- EnemyManager
-    Game *-- CollisionManager
-    Game *-- ScoreManager
-    Game o-- Bullet
-    EnemyManager o-- Enemy
-    Player ..> Bullet : creates
-    CollisionManager ..> Entity
+sequenceDiagram
+    participant G as Game
+    participant T as FixedStep
+    participant P as Player
+    participant W as Weapon
+    participant C as CollisionManager
+    participant S as ScoreManager
+    G->>T: consume(elapsed_ms)
+    T-->>G: 0 至 24 個步驟
+    loop 每步 1/120 秒
+        G->>P: update(dt, keys)
+        opt 觸發射擊且冷卻結束
+            G->>P: shoot()
+            P->>W: fire(origin)
+            W-->>P: 彈體序列
+            P-->>G: 加入 bullets
+        end
+        G->>C: resolve(player, bullets, enemies, score)
+        opt 敵機被擊毀
+            C->>S: add(points)
+        end
+        C-->>G: Impact 事件
+    end
+    G->>G: draw()
 ```
 
-Entity 和 Bullet 均繼承 pygame.sprite.Sprite。Entity 額外繼承 ABC，並將 update() 設計為抽象方法。
+[Game.frame](../game.py) 合併鍵盤與 WebInput。按鍵有持續狀態與單次事件，短按射擊會保留到更新步驟。切換回合時清除殘留輸入和累積時間。暫停開啟教學或設定後，Esc 會回到暫停。渲染器依 State 選擇面板。桌面目標為 60 FPS，網頁由 asyncio 逐幀讓出控制權。
 
-## 物件導向四大概念
+[FixedStep](../timing.py) 將毫秒乘 120，累計滿 1000 執行一步，保留餘數。16 ms 和 17 ms 依序產生 1 步和 2 步，餘 960 單位。單幀超過 24 步的整步時間會捨棄，代價是長時間卡頓時遊戲時間落後牆鐘。
 
-- **封裝（Encapsulation）**：Entity 的生命值使用 `_hp` 表示內部屬性，並透過唯讀 property `hp` 查詢。扣血時呼叫 `take_damage()`，集中處理負值與無敵時間。Python 的單底線是慣例，並不是強制的私有存取權限。
-- **繼承（Inheritance）**：Player、Enemy 共同繼承抽象 Entity，重用位置、矩形碰撞範圍、生命值和 draw() 等程式碼；兩種敵人再繼承 Enemy。
-- **多型（Polymorphism）**：BasicEnemy.update() 負責直線移動，FastEnemy.update() 負責左右擺動。EnemyManager 呼叫 Sprite Group 的 update(dt)，即可自動執行各敵人物件自己的 update()。新增敵人種類不用改寫碰撞管理流程。
-- **抽象（Abstraction）**：Entity 使用 ABC 與 abstractmethod 規範 update()。各類別自行實作行為，主迴圈只需呼叫一致的介面。
+## 改動應放在哪裡
 
-## 主迴圈
+| 需求 | 負責類別 | 必須維持的行為 |
+|---|---|---|
+| 新槍種 | [Weapon](../weapons.py) 的子類別 | fire 回傳彈體 tuple，Player 管理冷卻和裝備期限。另補 Pickup、圖示、翻譯和字型 |
+| 新敵機 | [Enemy](../entities.py) 與 [EnemyFactory](../managers.py) | 實作 update，使用 attack 發射敵彈。生成條件由工廠決定 |
+| 新首領 | [Flagship](../fleet.py) 與 BOSSES | 每五波依序輪替，半血切換 phase，Barrage 上限 160 |
+| 新命中特效 | [Effects](../effects.py) 與 SoundBank | 消費 Impact，粒子佇列最多 320，不在繪圖時重複計分 |
+| 新設定 | [Preferences](../preferences.py) | 僅讀取支援的布林值，無效內容回退預設，寫入失敗仍能遊玩 |
 
-1. 讀取 Pygame 事件（例如按鍵）。
-2. 依照目前 State 決定是否更新遊戲。
-3. 更新玩家、子彈、敵人與波次。
-4. CollisionManager 處理命中、扣血、消除敵人與計分。
-5. 更新特效與畫面；生命值歸零時切換至 GAME_OVER。
+## 碰撞順序為何重要
 
-dt 是每幀所花的秒數。移動位移 = 速度 × dt，避免直接以幀數作為移動距離。
-Pygame Rect 負責矩形碰撞判斷，Vector2 保存浮點座標。
+[collision.py](../collision.py) 將玩家彈體和敵機做軸對齊矩形判定。任一側少於三個物件時使用 Pygame 批量掃描。其餘情況先檢查是否有原生模組且配對數達 10,000，再檢查是否達 62,500 以使用 Python 網格。其餘沿用批量掃描。
 
-## 建議 Demo 順序
+格寬為 64 像素，右邊與底邊採半開區間。跨格物件會重複出現，候選索引必須去重並依原群組順序排列。每次套用傷害前再次排除已死亡的目標，避免同幀重複給分。[Bullet.accept](../bullet.py) 決定命中哪些目標，C++ 只回傳重疊索引。敵彈則由 Barrage.strike 判定玩家核心。
 
-1. 展示開始畫面及操作方式。
-2. 開始遊戲，展示兩種敵人不同移動行為。
-3. 展示射擊、碰撞、扣血、分數與波次。
-4. 按 P 暫停並繼續。
-5. 遊戲結束後重玩、退出再開確認最高分。
-6. 打開 entities.py 和 managers.py，講解繼承、多型、封裝，以及主迴圈如何使用物件。
-7. 執行測試指令，展示自動測試結果。
-
-本版不使用 pybind11，所有機制皆以 Python 實作。若把它當成日後擴充方向，應清楚區分已實作與未實作功能。
-
-## v1.6　武器策略模式（Strategy Pattern）
-
-Player 持有一個 Weapon 物件。按下射擊鍵後，Player.shoot 檢查冷卻時間並呼叫 weapon.fire(origin)，Game 將傳回的所有彈體加入同一個群組。拾取道具時，Player.equip 更換策略，飛船本身和場上的子彈都會保留。
-
-~~~mermaid
-classDiagram
-    Player o-- Weapon
-    Weapon <|-- Standard
-    Weapon <|-- TripleShot
-    Weapon <|-- Laser
-    Standard ..> Bullet
-    TripleShot ..> Bullet
-    Laser ..> LaserPulse
-    Bullet <|-- LaserPulse
-    Pickup ..> Player
-    class Weapon {
-        <<abstract>>
-        +name
-        +cooldown
-        +cue
-        +fire(origin)
-    }
-~~~
-
-- Standard 每輪發射一顆，冷卻 0.17 秒。TripleShot 每輪三顆，冷卻 0.22 秒。Laser 每輪一束，冷卻 0.32 秒。冷卻由玩家統一管理，切換武器無法跳過剩餘冷卻。
-- Bullet.targets 命中一個目標便移除彈體。LaserPulse.targets 保存已命中的目標，防止 120 Hz 更新期間重複扣血。CollisionManager 負責套用傷害與計分。
-- Drops 只消費 kill 事件。掉落順序與敵機生成使用不同的亂數產生器。護盾和回血直接修改防禦狀態，與武器策略互相獨立。
-- 新增武器時實作 Weapon.fire，設定名稱、冷卻和音效，再加入拾取規則與圖示。可用 tests/test_upgrades.py 驗證替換、碰撞與狀態重設。
-
-## v1.7　敵機多型與彈幕生命週期
-
-EnemyManager 依波次及生成序號呼叫 EnemyFactory.create。每輪固定更新先移動既有敵彈與敵機，再透過 Enemy.attack 發動攻擊。BasicEnemy 與 FastEnemy 保留空實作。Gunner 和 Flagship 負責各自的發射時機，子類別透過 pattern 回傳不同的速度向量，無須修改 Game 的射擊流程。
-
-~~~mermaid
-classDiagram
-    Enemy <|-- Gunner
-    Gunner <|-- Corsair
-    Enemy <|-- Flagship
-    Flagship <|-- PhantomHunter
-    Flagship <|-- VoidDestroyer
-    Flagship <|-- StellarOverlord
-    EnemyManager *-- Barrage
-    Barrage *-- Orb
-    EnemyManager --> EnemyFactory
-~~~
-
-barrage.py 將瞄準、扇形與環形彈道計算分開。Barrage 最多保留 160 發敵彈，移出遊戲區即回收。玩家子彈和敵彈分組處理。Game 優先結算擊毀，清場時移除所有敵彈，否則由 Barrage.strike 呼叫 Player.take_damage 沿用護盾與受傷後的無敵時間。重玩會建立全新的 EnemyManager。
-
-測試位於 tests/test_barrage.py，涵蓋速度與對稱性、同時命中、首領循環、階段切換、碰撞、雷射計分、暫停和重玩。
+v1.9 的 500 × 500 測試中，單次 resolve 中位數由 5.4051 ms 降到 2.6880 ms。2,500 × 2,500 時自動模式仍需 15.6676 ms，超過 120 Hz 每步約 8.33 ms 的預算。這些數字只描述碰撞，無法推算整體 FPS。
