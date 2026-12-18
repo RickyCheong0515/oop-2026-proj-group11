@@ -1,6 +1,15 @@
 import json
 import sys
+import os
 from pathlib import Path
+
+
+def default_path():
+    if getattr(sys, "frozen", False):
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "StarDefender"
+    else:
+        base = Path(__file__).resolve().parent
+    return base / "data" / "highscore.json"
 
 
 class BrowserScores:
@@ -29,7 +38,7 @@ class ScoreManager:
             import platform
             browser = BrowserScores(platform.window)
         self.browser = browser
-        self.path = Path(path) if path is not None else Path(__file__).resolve().parent / 'data' / 'highscore.json'
+        self.path = Path(path) if path is not None else default_path()
         self.score = 0
         self.save_error = False
         self.highscore = self.load()
