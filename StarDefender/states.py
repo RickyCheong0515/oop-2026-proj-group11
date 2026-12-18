@@ -3,6 +3,8 @@ from enum import Enum, auto
 
 class State(Enum):
     MENU = auto()
+    HELP = auto()
+    SETTINGS = auto()
     PLAYING = auto()
     PAUSED = auto()
     GAME_OVER = auto()
