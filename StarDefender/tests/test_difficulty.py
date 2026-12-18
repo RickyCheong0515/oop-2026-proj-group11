@@ -54,3 +54,31 @@ class RulesTests(unittest.TestCase):
         CollisionManager(difficulty=Difficulty.NORMAL).resolve(
             player, pg.sprite.Group(), enemies, ScoreManager())
         self.assertEqual(player.hp, 80)
+
+
+class MenuTests(unittest.TestCase):
+    def setUp(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from game import Game
+        os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+        os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(pg.quit)
+        self.game = Game(Path(folder.name) / "score.json")
+
+    def test_select_lock_and_retry(self):
+        game = self.game
+        self.assertIs(game.difficulty, Difficulty.EASY)
+        game.action(pg.K_LEFT)
+        self.assertIs(game.difficulty, Difficulty.HARD)
+        game.action(pg.K_2)
+        game.action(pg.K_RETURN)
+        game.action(pg.K_3)
+        game.action(pg.K_p)
+        game.action(pg.K_1)
+        game.action(pg.K_r)
+        self.assertIs(game.enemy_manager.difficulty, Difficulty.NORMAL)
+        self.assertIs(game.collisions.difficulty, Difficulty.NORMAL)
