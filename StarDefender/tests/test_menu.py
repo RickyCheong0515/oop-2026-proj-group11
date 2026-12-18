@@ -99,3 +99,17 @@ class MenuFlowTests(unittest.TestCase):
                 for page in range(3 if state == State.HELP else 1):
                     self.game.page = page
                     self.game.draw()
+
+    def test_settings_keys_cannot_restart_a_paused_round(self):
+        from states import State
+        game = self.game
+        game.start()
+        game.action(pg.K_p)
+        game.action(pg.K_o)
+        game.action(pg.K_r)
+        self.assertIs(game.state, State.SETTINGS)
+        game.action(pg.K_DOWN)
+        game.action(pg.K_RETURN)
+        self.assertTrue(game.audio.muted)
+        game.action(pg.K_ESCAPE)
+        self.assertIs(game.state, State.PAUSED)

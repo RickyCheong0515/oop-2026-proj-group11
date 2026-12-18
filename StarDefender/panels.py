@@ -59,7 +59,7 @@ def settings(view, game):
         "Language", "Sound effects", "Screen shake", "Auto fire")
     values = (zh, not game.audio.muted, game.shake, game.auto)
     for i, ((box, key), label, enabled) in enumerate(zip(OPTIONS, labels, values)):
-        button(view, box, "")
+        button(view, box, "", i == game.option)
         view.text(f"[{chr(key).upper()}]   {label}", 24, (box.left+116, box.centery), WHITE, True)
         value = (("開啟" if enabled else "關閉") if zh else ("ON" if enabled else "OFF"))
         if not i:
@@ -68,7 +68,7 @@ def settings(view, game):
     if game.prefs.failed:
         note = "設定僅在本次遊戲有效" if zh else "Settings are session only"
     else:
-        note = "變更會自動保存" if zh else "Changes are saved automatically"
+        note = "上下鍵選擇，Enter 切換，變更自動保存" if zh else "Up / Down to select, Enter to toggle. Changes saved."
     view.text(note, 22, (480, 484), MUTED, True)
     button(view, BACK, "返回  Esc" if zh else "Back  Esc")
 
