@@ -64,3 +64,50 @@ def settings(view, game):
         note = "變更會自動保存" if zh else "Changes are saved automatically"
     view.text(note, 22, (480, 484), MUTED, True)
     button(view, BACK, "返回  Esc" if zh else "Back  Esc")
+
+
+LESSONS = [
+    (("移動與生存", "WASD 或方向鍵移動，按住空白鍵射擊。",
+      "觸控時拖曳左側搖桿，按住右側射擊鍵或開啟自動射擊。",
+      "碰撞扣 20 HP，紅色敵彈扣 10 HP。受傷後無敵 0.8 秒。",
+      "漏怪扣血依序為簡單 0、普通 5、困難 10 HP。"),
+     ("Flight and survival", "Move with WASD or arrows. Hold Space to shoot.",
+      "Touch: steer with the left pad. Hold FIRE or enable Auto.",
+      "Ramming costs 20 HP, red orbs 10. Hits grant 0.8s immunity.",
+      "Escapes cost 0 / 5 / 10 HP on Easy / Normal / Hard.")),
+    (("武器與補給", "三連發：向三個方向射擊，持續 12 秒。",
+      "雷射：貫穿多架敵機，每架受 2 點傷害，持續 12 秒。",
+      "護盾：抵擋所有傷害 6 秒，可與武器同時使用。",
+      "修復：恢復最多 30 HP。飛船碰到道具就會拾取。"),
+     ("Weapons and supplies", "Triple: fire three shots in a fan for 12 seconds.",
+      "Laser: pierce targets for 2 damage each for 12 seconds.",
+      "Shield: block damage for 6 seconds alongside any weapon.",
+      "Repair: restore up to 30 HP. Fly into items to collect them.")),
+    (("波次與首領", "橘色敵機會瞄準你，紫色敵機會發射扇形彈幕。",
+      "每 5 波迎戰首領，必須擊毀才能前進。",
+      "首領半血後會加速。穿過紅色彈幕之間的空隙。",
+      "按 P 暫停，R 重玩。暫停時可查閱教學或修改設定。"),
+     ("Waves and bosses", "Orange ships aim at you. Purple ships fire a spread.",
+      "Defeat a boss every fifth wave to advance.",
+      "Bosses speed up at half health. Slip between the red orbs.",
+      "P pauses, R retries. Help and settings work while paused."))
+]
+
+
+def tutorial(view, game):
+    from pickups import Pickup, COLORS
+    zh = game.zh
+    title, *rows = LESSONS[game.page][0 if zh else 1]
+    panel(view, f"{game.page + 1} / 3    {title}")
+    for i, line in enumerate(rows):
+        y = 207 + 76*i
+        pg.draw.line(view.screen, (32, 59, 83), (163, y+37), (797, y+37))
+        if game.page == 1:
+            icon = Pickup(tuple(COLORS)[i], (190, y))
+            view.screen.blit(icon.image, icon.rect)
+        else:
+            view.text(f"0{i+1}", 24, (190, y), CYAN, True)
+        view.text(line, 24, (516, y), WHITE, True)
+    button(view, PREV, "上一頁" if zh else "Previous")
+    button(view, NEXT, "下一頁" if zh else "Next", True)
+    button(view, BACK, "返回  Esc" if zh else "Back  Esc")

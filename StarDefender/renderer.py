@@ -144,6 +144,8 @@ class Renderer:
         self.background(game)
         if game.state == State.MENU:
             panels.home(self, game)
+        elif game.state == State.HELP:
+            panels.tutorial(self, game)
         elif game.state == State.SETTINGS:
             panels.settings(self, game)
         else:
