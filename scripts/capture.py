@@ -35,7 +35,7 @@ def record(output, folder):
     game.audio.play = mix
     writer = ffmpeg.write_frames(str(video), (960, 640), fps=30, codec="libx264", quality=8)
     writer.send(None)
-    shots = {30: "menu", 120: "guide", 350: "gameplay", 570: "laser", 825: "boss"}
+    shots = {30: "menu", 120: "guide", 350: "gameplay", 570: "laser", 767: "boss"}
     try:
         for frame in range(900):
             if frame == 90:
