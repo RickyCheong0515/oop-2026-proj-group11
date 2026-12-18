@@ -32,3 +32,25 @@ class RulesTests(unittest.TestCase):
                 ship.update(.1)
                 pace = .85 if wave in (2, 3) else 1
                 self.assertAlmostEqual(ship.position.y - y, ship.speed * .1 * pace * level.speed)
+
+    def test_escape_damage_respects_shield_and_immunity(self):
+        for level, loss in zip(Difficulty, (0, 5, 10)):
+            player, score = Player(), ScoreManager()
+            manager = CollisionManager(difficulty=level)
+            def escape():
+                group = pg.sprite.Group(BasicEnemy((100, 800)))
+                return manager.resolve(player, pg.sprite.Group(), group, score)
+            self.assertEqual(len(escape()), int(loss > 0))
+            self.assertFalse(escape())
+            self.assertEqual(player.hp, 100-loss)
+            self.assertEqual(score.score, 0)
+            player.invulnerable = 0
+            player.protect()
+            self.assertFalse(escape())
+
+    def test_direct_contact_takes_priority(self):
+        player = Player()
+        enemies = pg.sprite.Group(BasicEnemy((200, 800)), BasicEnemy(player.position))
+        CollisionManager(difficulty=Difficulty.NORMAL).resolve(
+            player, pg.sprite.Group(), enemies, ScoreManager())
+        self.assertEqual(player.hp, 80)
