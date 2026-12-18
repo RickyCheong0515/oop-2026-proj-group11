@@ -15,14 +15,14 @@ from managers import CollisionManager, EnemyManager, Impact
 from scores import Records
 from preferences import Preferences
 from renderer import Renderer, level_rect
-from settings import WIDTH, HEIGHT, FPS
+from settings import VERSION, WIDTH, HEIGHT, FPS
 
 
 class Game:
     def __init__(self, score_path=None):
         pg.init()
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
-        pg.display.set_caption('STAR DEFENDER | AOOP 1.9.3')
+        pg.display.set_caption(f'STAR DEFENDER | AOOP {VERSION}')
         self.fullscreen = False
         self.web = sys.platform == 'emscripten'
         # This game does not accept typed text. Avoid invoking the OS IME.

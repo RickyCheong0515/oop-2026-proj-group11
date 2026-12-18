@@ -19,3 +19,5 @@ def scout_speed(wave):
 
 # Scale movement and firing together so slower attackers cannot fire extra salvos.
 ARMED_PACE = .85
+
+VERSION = "2.0.0"

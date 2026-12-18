@@ -1,7 +1,7 @@
 """Bilingual panels drawn at the game logical resolution."""
 import pygame as pg
 from navigation import START, HOME_ACTIONS, OPTIONS, BACK, PREV, NEXT, PAUSE_ACTIONS
-from settings import WHITE, MUTED, CYAN, ORANGE
+from settings import VERSION, WHITE, MUTED, CYAN, ORANGE
 from states import State
 
 NAMES = {"Session only":"本局有效", "BOSS DEFEATED":"擊敗首領", "WAVE CLEARED":"波次完成",
@@ -29,7 +29,7 @@ def panel(view, title):
     frame = pg.Rect(105, 42, 750, 556)
     pg.draw.rect(view.screen, (11, 22, 42), frame, border_radius=22)
     pg.draw.rect(view.screen, (48, 87, 125), frame, 2, border_radius=22)
-    view.text("STAR DEFENDER   /   1.9.3", 22, (480, 78), CYAN, True)
+    view.text(f"STAR DEFENDER   /   {VERSION}", 22, (480, 78), CYAN, True)
     view.text(title, 44, (480, 121), WHITE, True)
 
 
