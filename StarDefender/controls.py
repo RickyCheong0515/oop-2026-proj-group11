@@ -8,6 +8,8 @@ class Keyboard:
         getattr(pg, 'KSCAN_' + name, code): key
         for name, code, key in (
             ("1", 30, pg.K_1), ("2", 31, pg.K_2), ("3", 32, pg.K_3),
+            ("L", 15, pg.K_l), ("B", 5, pg.K_b), ("H", 11, pg.K_h),
+            ("O", 18, pg.K_o), ("Q", 20, pg.K_q),
             ("M", 16, pg.K_m), ("V", 25, pg.K_v),
             ('A', 4, pg.K_a), ('D', 7, pg.K_d), ('P', 19, pg.K_p),
             ('R', 21, pg.K_r), ('S', 22, pg.K_s), ('W', 26, pg.K_w),
