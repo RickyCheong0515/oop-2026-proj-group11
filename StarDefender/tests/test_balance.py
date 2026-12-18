@@ -62,3 +62,14 @@ class BalanceTests(unittest.TestCase):
             self.assertGreaterEqual(enemy.rect.top, HEIGHT)
             self.assertGreater(enemy.volley, 0)
             self.assertLessEqual(enemy.volley, limit)
+
+    def test_boss_recovery_in_both_phases(self):
+        from barrage import Barrage
+        from fleet import BOSSES
+        for kind in BOSSES:
+            boss = kind(5)
+            for minimum in (1.55, 1.15):
+                boss.reload = 0
+                boss.attack(Barrage(), (480, 565))
+                self.assertGreaterEqual(boss.reload, minimum)
+                boss.take_damage(boss.max_hp // 2)

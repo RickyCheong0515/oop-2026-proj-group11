@@ -107,7 +107,7 @@ class Flagship(Enemy):
         if self.position.y < self.cruise:
             self.move(0, min(self.speed*dt, self.cruise-self.position.y))
             return
-        self.flight += dt * (1 if self.phase == 1 else 1.35)
+        self.flight += dt * (.85 if self.phase == 1 else 1.1)
         self.position.x = WIDTH/2 + 290 * math.sin(self.flight * .68)
         self.sync_rect()
         self.reload -= dt
@@ -120,7 +120,7 @@ class Flagship(Enemy):
         if self.reload <= 0:
             field.emit(self.rect.midbottom, self.pattern(target))
             self.volley += 1
-            self.reload += 1.35 if self.phase == 1 else .92
+            self.reload += 1.55 if self.phase == 1 else 1.15
 
     def draw(self, screen):
         screen.blit(self.highlight if self.flash else self.image, self.rect)
