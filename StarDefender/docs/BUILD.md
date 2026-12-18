@@ -57,3 +57,14 @@ python scripts/capture.py dist
 ```
 
 輸出 960 × 640、30 FPS、30 秒 MP4 和五張 PNG。使用暫存存檔、預排操作與合成音效，測試特定情境不需修改正式遊戲。
+
+## 離線展示頁
+
+準備 Chrome、Playwright 與上一節的 MP4。從 [Mermaid 11.12.0](https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js) 取得 mermaid.min.js，置於專案外並依實際位置調整路徑。
+
+```powershell
+python -m pip install Markdown==3.11.4 playwright
+python scripts/exhibit.py dist ../mermaid.min.js
+```
+
+輸出的 showcase.html 已包含圖、影片和講稿。可在瀏覽器直接開啟，列印時只保留數據與講稿。

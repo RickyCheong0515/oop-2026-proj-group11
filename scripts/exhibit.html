@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星際守衛 · 期末展示</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#070c1c;color:#e2effc;font:17px/1.8 system-ui,sans-serif}
+main,nav{width:min(1150px,92%);margin:auto}nav{display:flex;gap:1.3em;padding:16px 0;border-bottom:1px solid #244465;flex-wrap:wrap}
+a,small,summary{color:#53e7ff;text-decoration:none}a:hover{color:white;text-decoration:underline}
+b{margin-right:auto}header{display:grid;grid-template-columns:1fr 1.7fr;align-items:center;gap:4%;padding:6vh 0}
+h1{font-size:clamp(38px,5vw,72px);line-height:1.15;margin:18px 0}small{letter-spacing:3px}
+p,li{color:#bbccdf}video{width:100%;border:1px solid #244465;border-radius:10px}
+section{border-top:1px solid #244465;padding:24px 0}h2{margin:10px 0;font-size:26px}
+summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #1b2d47}details div{overflow:auto;max-height:78vh;background:white}
+svg{max-width:none!important;width:auto!important;height:auto;display:block;margin:auto}
+table{border-collapse:collapse;white-space:nowrap}td,th{padding:9px 14px;border-bottom:1px solid #244465;text-align:left}
+th,#bench td:nth-child(6){color:#ffbd68}article{max-width:820px;margin:auto}article h1{font-size:32px}article h2{margin-top:32px;color:#53e7ff;font-size:21px}
+.scroll,article{overflow:auto}@media(max-width:760px){header{display:block}nav{gap:12px;font-size:14px}}
+@media print{nav,header,#uml{display:none}body,p,li,h2,article h2,th{color:black}table{font-size:10px}td,th{padding:4px}}
+</style>
+<nav><b>STAR DEFENDER　/　v{{version}}</b><a href="#uml">類別圖</a><a href="#bench">碰撞實測</a><a href="#talk">講稿與答辯</a></nav>
+<main><header><div><small>AOOP　/　GROUP 11</small><h1>星際守衛</h1>
+<p>從三連發到雷射，追蹤一次射擊如何穿過遊戲迴圈、武器策略和碰撞系統。</p>
+<p>30 秒引擎錄影，含音效。波次、裝備與首領血量預先設定。</p></div>
+<video controls playsinline preload="metadata" poster="data:image/png;base64,{{poster}}" src="data:video/mp4;base64,{{video}}"></video></header>
+<section id="uml"><h2>39 個類別如何協作</h2><p>點選標題展開。點圖切換原尺寸與符合視窗，拖動捲軸查看細節。</p>{{uml}}</section>
+<section id="bench"><h2>碰撞測試　/　v1.9</h2><div class="scroll">{{table}}</div>
+<p>500 × 500 時，自動模式耗時約為舊版的一半。最大測試仍超過每步 8.33 ms 的時間預算。</p></section>
+<section id="talk"><article>{{notes}}</article></section></main>
+<script>
+for(const svg of document.querySelectorAll('svg')){
+ const size=svg.viewBox.baseVal.width
+ let fit=false
+ function scale(){svg.style.setProperty('width',fit?'100%':size+'px','important');svg.style.cursor=fit?'zoom-in':'zoom-out'}
+ svg.onclick=()=>{fit=!fit;scale()}
+ scale()
+}
+</script></html>
