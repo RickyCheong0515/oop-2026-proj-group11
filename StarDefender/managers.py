@@ -78,7 +78,8 @@ class Impact(NamedTuple):
 
 class CollisionManager:
     """Projectiles select targets; only this manager awards kills."""
-    def __init__(self, mode="auto"):
+    def __init__(self, mode="auto", difficulty=Difficulty.EASY):
+        self.difficulty = difficulty
         self.mode = mode
 
     def resolve(self, player, bullets, enemies, score):
@@ -93,9 +94,10 @@ class CollisionManager:
                 else:
                     events.append(Impact("hit", enemy.rect.center))
 
+        escaped = False
         for enemy in list(enemies):
             if enemy.rect.top >= HEIGHT:
-                # Escapes cost the opportunity to score, never hull or invulnerability.
+                escaped = True
                 enemy.kill()
             elif enemy.rect.colliderect(player.rect):
                 if not enemy.persistent:
@@ -103,4 +105,8 @@ class CollisionManager:
                     enemy.kill()
                 if player.take_damage(20):
                     events.append(Impact("damage", player.rect.center))
+        # Resolve contact first so a smaller escape penalty cannot mask a crash.
+        loss = self.difficulty.escape_damage
+        if escaped and loss and player.take_damage(loss):
+            events.append(Impact("damage", player.rect.center))
         return events
