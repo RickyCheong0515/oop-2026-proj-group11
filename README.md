@@ -11,9 +11,28 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+## v1.9.3　繁體中文、分級紀錄、教學和設定
+
+首次啟動預設繁體中文。主選單可點選難度，按 Enter 開始。每張卡片顯示該難度的最高分。舊版紀錄沒有難度標記，會另外顯示為「歷史最佳」，不會覆寫或計入任何一級。
+
+| 操作 | 快捷鍵 |
+|---|---|
+| 開啟教學，左右鍵翻頁 | H |
+| 開啟設定，上下鍵選擇、Enter 切換 | O |
+| 切換繁體中文與英文 | L |
+| 音效、畫面震動、自動射擊 | M、V、B |
+| 返回上一頁 | Esc |
+| 暫停後結束當局並回主選單 | P 再按 Q |
+
+可用滑鼠或網頁觸控按鈕操作。暫停時開啟教學或設定不會推進遊戲。教學分為「移動與生存」、「武器與補給」和「波次與首領」。四項設定自動保存在本機，不包含遊戲進度。
+
+桌面版在 data 目錄使用 highscore-easy.json、highscore-normal.json、highscore-hard.json 及 highscore-preferences.json。網頁版使用 localStorage 的 star-defender.best.v2.EASY、NORMAL、HARD 三個後綴及 star-defender.settings.v1。若無法寫入，只保留目前工作階段的變更。
+
+遊戲隨附 [Noto Sans TC](https://github.com/google/fonts/tree/main/ofl/notosanstc) 字型子集，授權見 StarDefender/OFL.txt。新增中文字後，可安裝 fonttools 並在專案根目錄執行 python scripts/subset_font.py "NotoSansTC[wght].ttf"，再重新建置網頁。
+
 ## v1.9.2　難度選擇
 
-主選單按 1、2、3 或左右方向鍵切換，再按 Enter 開局。桌面版可用滑鼠點選卡片及開始鍵。網頁版可點選上方難度與 Start。遊戲結束時可重新選擇，遊戲中及暫停時鎖定難度。按 R 沿用當前難度重玩。重新啟動預設 Easy，三種難度共用原有最高分。
+主選單按 1、2、3 或左右方向鍵切換，再按 Enter 開局。桌面版可用滑鼠點選卡片及開始鍵。網頁版可點選上方難度與 Start。遊戲結束時可重新選擇，遊戲中及暫停時鎖定難度。按 R 沿用當前難度重玩。重新啟動預設 Easy，各難度獨立計分。
 
 | 難度 | 敵機與 Boss 移動 | 同波出怪頻率 | 最短出怪間隔 | 越界傷害 |
 |---|---:|---:|---:|---:|
@@ -50,7 +69,7 @@ Easy 難度下，敵機完全飛過底線不再扣血，也不會加分、觸發
 - 網頁版按 Start 開始。左側搖桿支援八方向移動，右側按住 FIRE 連射，Auto 切換自動射擊。Pause 暫停，Resume 繼續，暫停時可按 Retry 重玩。SFX 切換聲音，Shake 切換震動。切換分頁會暫停遊戲。
 - 直向長螢幕加大顯示血量、波次與分數。橫向時控制區留在遊戲畫面兩側。鍵盤仍可搭配觸控使用。
 - 網頁按 Full 或 F 切換全螢幕，瀏覽器不支援時隱藏 Full。桌面版按 F 切換。網頁需連線下載 Pygbag 執行環境。
-- 網頁最高分保存在目前瀏覽器同源的 localStorage，鍵名為 star-defender.best.v1。清除網站資料會清除紀錄。若儲存不可用，會顯示 Session only。桌面版沿用 JSON。存檔範圍限最高分，不含當前關卡、裝備或跨裝置同步。
+- 網頁最高分保存在目前瀏覽器同源的 localStorage，鍵名為 star-defender.best.v2.<difficulty>。清除網站資料會清除紀錄。若儲存不可用，會顯示 Session only。桌面版沿用 JSON。存檔範圍限最高分，不含當前關卡、裝備或跨裝置同步。
 - 安裝 Chrome 與 Playwright 後，執行 python scripts/check_browser.py 測試 docs 內的建置成品。
 
 ## v1.7　新敵機與首領戰
