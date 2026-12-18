@@ -198,7 +198,7 @@ class Game:
 
     def frame(self, elapsed_ms, events):
         if self.touch:
-            actions, fire, blur = self.touch.poll(self.state)
+            actions, fire, blur = self.touch.poll(self.state, self.difficulty.name)
             self.keyboard.pointer = self.touch.held
             if blur:
                 self.keyboard.clear()

@@ -91,3 +91,16 @@ class MenuTests(unittest.TestCase):
             game.handle_event(pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=position))
         self.assertIs(game.collisions.difficulty, Difficulty.HARD)
         self.assertIs(game.enemy_manager.difficulty, Difficulty.HARD)
+
+    def test_touch_selection_precedes_start_on_same_frame(self):
+        from unittest.mock import Mock
+        from webinput import WebInput
+        from states import State
+        window = Mock()
+        window.sdRead.return_value = (3 << 11) | 32
+        game = self.game
+        game.touch = WebInput(window)
+        game.frame(8, [])
+        self.assertEqual(game.state, State.PLAYING)
+        self.assertEqual(game.difficulty, Difficulty.HARD)
+        self.assertEqual(game.collisions.difficulty, Difficulty.HARD)
